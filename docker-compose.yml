@@ -1,0 +1,82 @@
+name: dproj
+
+# Core Engine do sistema: Redmine oficial + PostgreSQL, com proxy nginx que publica a
+# API apenas em 127.0.0.1 e aplica CORS restrito à origem configurada.
+# Uso: cp .env.example .env && docker compose up -d   (detalhes em docs/SETUP_REDMINE.md)
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-redmine}
+      POSTGRES_USER: ${POSTGRES_USER:-redmine}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+
+  redmine:
+    image: redmine:6.1
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      REDMINE_DB_POSTGRES: db
+      REDMINE_DB_DATABASE: ${POSTGRES_DB:-redmine}
+      REDMINE_DB_USERNAME: ${POSTGRES_USER:-redmine}
+      REDMINE_DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      # SECRET_KEY_BASE (e não REDMINE_SECRET_KEY_BASE) para valer também em `docker compose exec`,
+      # que não passa pelo entrypoint da imagem
+      SECRET_KEY_BASE: ${REDMINE_SECRET_KEY_BASE:?defina REDMINE_SECRET_KEY_BASE no .env}
+      # Lidas por infra/redmine/dproj_setup.rb
+      REDMINE_ADMIN_PASSWORD: ${REDMINE_ADMIN_PASSWORD:-}
+      REDMINE_HOST_NAME: ${REDMINE_HOST_NAME:-localhost:8080}
+    volumes:
+      - redmine_files:/usr/src/redmine/files
+      - ./infra/redmine:/dproj-setup:ro
+    healthcheck:
+      test:
+        - CMD
+        - ruby
+        - -rnet/http
+        - -e
+        - 'exit(Net::HTTP.get_response(URI("http://localhost:3000/login")).code.to_i < 500)'
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks: [backend]
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      redmine:
+        condition: service_healthy
+    environment:
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:3001}
+      NGINX_ENVSUBST_FILTER: ^CORS_
+    ports:
+      - "127.0.0.1:${REDMINE_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./infra/nginx/templates:/etc/nginx/templates:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+
+volumes:
+  pgdata:
+  redmine_files:
+
+networks:
+  backend:
