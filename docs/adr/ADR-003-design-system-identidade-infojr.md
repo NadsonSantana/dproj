@@ -47,7 +47,7 @@ A extração foi feita sobre o **Guia de Estilo Web / InfoJr UFBA** (arquivo Fig
 
 Decisões complementares derivadas do manual:
 
-1. **Tema dark como padrão** (`#191919` de fundo, `#EFEFEF` de texto, `#7CB124` para ações). Não haverá tema claro no MVP; `surface-light` é usado apenas em contrastes pontuais.
+1. **Tema dark como padrão** (`#191919` de fundo, `#EFEFEF` de texto, `#7CB124` para ações). O tema claro, ausente do manual, é tratado como extensão opcional no ADR-009.
 2. **Três famílias com papéis fixos:** Montserrat (corpo), Poppins (interface, títulos de apoio, botões, legendas) e Geologica ExtraBold (títulos curtos de destaque).
 3. **Sem cores de "perigo/aviso" próprias:** o manual não define vermelho/amarelo e orienta que estados não dependam de cor. Erros usam contorno tracejado + marcador "!" + texto; sucesso usa o verde principal com ícone e texto. O amarelo `#F1BC2E` é exclusivo da LugoBots e fica em `color.reserved`, fora do preset.
 4. **Breakpoints reduzidos a `md` (768) e `xl` (1280)**, alinhados aos formatos mobile/tablet/desktop do manual.

@@ -7,6 +7,10 @@ Registro das decisões arquiteturais do Sistema de Coordenação de Projetos da 
 | [ADR-001](ADR-001-arquitetura-headless-redmine.md) | Arquitetura Headless Redmine | Aceito | 0 |
 | [ADR-002](ADR-002-camada-bff-e-impersonation.md) | Camada BFF em TypeScript e impersonation via `X-Redmine-Switch-User` | Aceito | 0 |
 | [ADR-003](ADR-003-design-system-identidade-infojr.md) | Design system com tokens da identidade InfoJr no Tailwind CSS | Aceito (tokens extraídos do Figma) | 0 |
+| [ADR-004](ADR-004-infraestrutura-docker-postgresql.md) | Infraestrutura local com Docker Compose, PostgreSQL e proxy nginx | Aceito | 1 |
+| [ADR-005](ADR-005-modelagem-workflow-e-custom-fields-redmine.md) | Modelagem do workflow, papéis e campos personalizados no Redmine | Aceito | 1 |
+| ADR-006 a ADR-008 | Reservados para as Etapas 2 a 4 (tipagem do BFF, estado do Kanban, webhooks) | — | 2–4 |
+| [ADR-009](ADR-009-tema-claro-derivado.md) | Tema claro opcional derivado da paleta InfoJr | Aceito (validar com marketing) | 1 |
 
 ## Formato
 

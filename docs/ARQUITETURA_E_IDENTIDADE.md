@@ -42,7 +42,7 @@ O manual define **tema dark como padrão**: preto predomina nas superfícies, br
 | Papel | Hex | Token | Origem |
 |---|---|---|---|
 | Superfície dark (principal) | `#191919` | `surface-background` | Preto — principal |
-| Texto e superfícies de contraste (principal) | `#EFEFEF` | `content-default`, `surface-light` | Branco — principal |
+| Texto e superfícies de contraste (principal) | `#EFEFEF` | `content-default`, `surface-inverse` | Branco — principal |
 | Destaque e ações (principal) | `#7CB124` | `brand-primary` | Verde principal — principal |
 | Hover do botão primário | `#BADC41` | `brand-primary-hover` | Verde claro — secundária |
 | Pressionado do botão primário | `#54AE27` | `brand-primary-pressed` | Verde — secundária |
@@ -107,9 +107,27 @@ Regras adotadas: corpo ≥ 16 px, alvos de toque 48×48, foco visível em todos 
 
 **Observação para a DTEC:** a borda de campo do manual fica abaixo do contraste recomendado para limites de componentes. O campo continua identificável pelo label visível e pelo fundo `#222`, mas recomenda-se validar com a área de marketing o uso de `line-strong` (`#B6B6B6`, 7,85:1) nos campos do sistema interno.
 
+### 2.7 Tema claro (extensão)
+
+O manual **não define um tema claro**: as pranchas mostram superfícies claras só como aplicação pontual ("Clareza também no claro", prancha 02; "Duas formas de aplicar", guia de hierarquia) e pedem para não inverter o predomínio dark. O sistema oferece um tema claro **opcional**, derivado exclusivamente da paleta oficial, com o escuro como padrão ([ADR-009](adr/ADR-009-tema-claro-derivado.md)).
+
+| Token | Escuro (manual) | Claro (derivado) | Motivo |
+|---|---|---|---|
+| `surface-background` | `#191919` | `#EFEFEF` | Branco oficial |
+| `surface-card` | `#222222` | `#FFFFFF` | Card um degrau acima do fundo, como no escuro |
+| `surface-raised` / `surface-pressed` | `#292929` / `#454545` | `#E4E4E4` / `#D6D6D6` | Degraus neutros |
+| `surface-inverse` | `#EFEFEF` | `#191919` | Bloco de contraste pontual |
+| `content-default` / `content-muted` | `#EFEFEF` / `#B6B6B6` | `#191919` / `#656263` | Preto e Cinza escuro oficiais |
+| `content-accent`, `state-success`, `line-focus-input` | `#7CB124` | `#19720D` | Verde principal como texto no claro dá 2,24:1; Verde profundo dá 5,29:1 |
+| `line-strong`, `line-focus-ring`, `line-error` | `#B6B6B6`, `#EFEFEF`, `#EFEFEF` | `#191919` | Contorno escuro sobre fundo claro |
+| `line-default` (campo) | `#656263` | `#656263` | No claro passa a atender 3:1 (6,03:1) |
+| `brand-*` | — | iguais | Botão primário mantém `#7CB124` com texto `#191919` (6,84:1) |
+
+Implementação: `design-tokens/build-css.js` gera `theme.css` com variáveis CSS (`:root` = escuro; `[data-theme="light"]` = claro) e o preset Tailwind aponta as cores para essas variáveis, então a troca de tema não exige recompilar nem variantes `dark:`. `node design-tokens/check-contrast.js` valida 18 pares em cada tema (todos AA no claro).
+
 ## 3. Auditoria da API REST do Redmine
 
-Referência: documentação oficial (`https://www.redmine.org/projects/redmine/wiki/Rest_api`). Alvo: Redmine 6.x oficial. Comportamentos marcados como *validar na Etapa 1* devem ser confirmados contra a instância local.
+Referência: documentação oficial (`https://www.redmine.org/projects/redmine/wiki/Rest_api`). Alvo: Redmine 6.1 oficial. Os comportamentos desta seção foram **validados na Etapa 1** contra a instância local pelo script `scripts/redmine/validate_api.py` (28 verificações).
 
 ### 3.1 Pré-requisitos
 
@@ -150,11 +168,11 @@ Consequência: o BFF guarda uma única chave de serviço (admin) em variável de
 
 | Limitação | Impacto | Mitigação |
 |---|---|---|
-| Workflow (matriz de transições) **não é exposto** pela API | A UI não pode montar a matriz completa | Usar `GET /issues/:id.json?include=allowed_statuses` (Redmine ≥ 5.0) por card ao abrir/arrastar |
-| Transição inválida via `PUT` pode retornar `422` com `{"errors": [...]}` ou ter a mudança de status ignorada, conforme versão/configuração (*validar na Etapa 1*) | Kanban pode exibir estado falso | Validar com `allowed_statuses` antes do `PUT` e reler a issue após o `PUT`; divergência → rollback na UI |
+| Workflow (matriz de transições) **não é exposto** pela API | A UI não pode montar a matriz completa | Usar `GET /issues/:id.json?include=allowed_statuses` (Redmine ≥ 5.0) por card ao abrir/arrastar. Validado: retorna só os destinos permitidos ao usuário do Switch-User (lista vazia quando não há nenhum) |
+| **Validado (Redmine 6.1.6):** transição de status não permitida pelo workflow responde `204 No Content` e a mudança de status é **ignorada silenciosamente** (sem `422`, sem mensagem) | O BFF não pode confiar no código HTTP; o Kanban exibiria estado falso | Validar com `allowed_statuses` antes do `PUT` e **reler a issue após todo `PUT` de status**; divergência → erro de domínio `TransicaoBloqueadaError` e rollback na UI |
 | Sem webhooks de saída no core | Mudanças feitas direto no Redmine não chegam ao BFF em tempo real | Revalidação por polling/ISR no MVP; reavaliar plugin na Etapa 4 |
 | Custom fields e usuários exigem admin para listagem | Endpoints não funcionam com Switch-User de não-admin | Chamadas de metadados sem Switch-User, cacheadas no servidor |
-| CORS não é tratado nativamente pelo Redmine | Navegador não pode chamar o Redmine direto | Todo acesso passa pelo BFF (mesma origem da UI) |
+| CORS não é tratado nativamente pelo Redmine | Navegador não pode chamar o Redmine direto | Todo acesso da aplicação passa pelo BFF (mesma origem da UI). O proxy nginx local libera CORS só para `CORS_ALLOWED_ORIGIN`, para ferramentas de desenvolvimento |
 
 ### 3.5 Erros HTTP esperados
 
@@ -213,11 +231,10 @@ Backlog → A Fazer → Em Desenvolvimento (DTEC) → Em Code Review → Em QA (
 | Concluído | **sim** | **Somente PM** |
 | Cancelado | sim | Coordenação DPROJ, PM |
 
-A regra "somente PM conclui" é imposta **no workflow do Redmine**, não no frontend: a UI apenas reflete `allowed_statuses`.
+A regra "somente PM conclui" é imposta **no workflow do Redmine**, não no frontend: a UI apenas reflete `allowed_statuses`. A matriz completa de transições por papel, incluindo o papel `Integração (bot)`, está em [`SETUP_REDMINE.md`](SETUP_REDMINE.md#4-workflow) e é aplicada por `infra/redmine/dproj_setup.rb`.
 
 ## 5. Próximos passos
 
-- Etapa 1: `docker-compose.yml` (Redmine + PostgreSQL), `docs/SETUP_REDMINE.md`, ADR-004 e ADR-005, validação dos itens marcados *validar na Etapa 1*.
-- Etapa 2: carregar Montserrat, Poppins e Geologica via `next/font/google` e aplicar o preset de `design-tokens/` no `tailwind.config`.
-- Decidir com marketing a cor de borda dos campos (seção 2.6).
+- Etapa 2: carregar Montserrat, Poppins e Geologica via `next/font/google`, aplicar o preset e o `theme.css` de `design-tokens/`, implementar a troca de tema e o cliente BFF com releitura após `PUT` de status (seção 3.4).
+- Validar com marketing a cor de borda dos campos no tema escuro (seção 2.6) e o tema claro derivado (seção 2.7).
 - Sincronizar o backlog com o GitLab assim que houver token (ver [`GITLAB_ISSUES_BACKLOG.md`](GITLAB_ISSUES_BACKLOG.md)).
