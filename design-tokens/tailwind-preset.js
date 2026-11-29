@@ -4,24 +4,45 @@
 const tokens = require("./infojr.tokens.json");
 
 const values = (group) =>
-  Object.fromEntries(Object.entries(group).map(([name, token]) => [name, token.value]));
+  Object.fromEntries(
+    Object.entries(group)
+      .filter(([name]) => !name.startsWith("$"))
+      .map(([name, token]) => [name, token.value]),
+  );
+
+const { reserved, ...colors } = tokens.color;
+const { grid } = tokens;
 
 module.exports = {
   theme: {
+    screens: {
+      md: grid.tablet.minWidth,
+      xl: grid.desktop.minWidth,
+    },
     extend: {
       colors: {
-        brand: values(tokens.color.brand),
-        surface: values(tokens.color.surface),
-        content: values(tokens.color.text),
-        state: values(tokens.color.state),
+        brand: values(colors.brand),
+        surface: values(colors.surface),
+        line: values(colors.border),
+        content: values(colors.text),
+        state: values(colors.state),
       },
       fontFamily: values(tokens.font.family),
       fontSize: Object.fromEntries(
-        Object.entries(tokens.font.size).map(([name, t]) => [name, [t.value, { lineHeight: t.lineHeight }]]),
+        Object.entries(tokens.font.textStyle).map(([name, t]) => [
+          name,
+          [t.size, { lineHeight: t.lineHeight, letterSpacing: t.letterSpacing, fontWeight: String(t.weight) }],
+        ]),
       ),
-      fontWeight: values(tokens.font.weight),
+      spacing: Object.fromEntries(
+        Object.entries(values(tokens.spacing)).map(([step, v]) => [`step-${step}`, v]),
+      ),
+      height: values(tokens.size),
+      minHeight: values(tokens.size),
       borderRadius: values(tokens.radius),
       boxShadow: values(tokens.shadow),
+      maxWidth: { container: grid.desktop.container },
+      gap: { gutter: grid.desktop.gutter },
     },
   },
 };

@@ -1,69 +1,94 @@
 {
   "$meta": {
-    "source": "https://www.figma.com/design/PGeNoafQKBypO0grHzUVhS/Projeto---Site-Info--Copy-?node-id=1-4",
-    "figmaFileKey": "PGeNoafQKBypO0grHzUVhS",
-    "figmaNode": "1:4",
-    "status": "provisorio",
-    "note": "Extração bloqueada em 2026-11-29: o arquivo Figma não está compartilhado com a conta autenticada no MCP (seat View). Todos os valores abaixo são PROVISÓRIOS e neutros, apenas para manter a estrutura do Tailwind estável. Substituir pelos valores exatos do Figma e preencher 'figmaRef' de cada token (ver docs/ARQUITETURA_E_IDENTIDADE.md, seção 2)."
+    "source": "https://www.figma.com/design/6aK1ZSqufdDjCm1wMqhuKn/infojr",
+    "figmaFileKey": "6aK1ZSqufdDjCm1wMqhuKn",
+    "document": "Guia de Estilo Web / InfoJr UFBA (pranchas 01 a 10)",
+    "status": "extraido",
+    "extractedAt": "2026-11-29",
+    "theme": "dark-first: preto predomina nas superfícies, branco sustenta a leitura, verde principal sinaliza ações e destaques",
+    "figmaRef": "Valores com 'figmaRef' começando por 'InfoJr/' são variáveis do Figma; os demais são ids de nó das pranchas de onde o valor foi lido"
   },
   "color": {
     "brand": {
-      "primary": { "value": "#1D4ED8", "figmaRef": null },
-      "primary-hover": { "value": "#1E40AF", "figmaRef": null },
-      "primary-foreground": { "value": "#FFFFFF", "figmaRef": null },
-      "secondary": { "value": "#0F172A", "figmaRef": null },
-      "secondary-foreground": { "value": "#FFFFFF", "figmaRef": null },
-      "accent": { "value": "#F59E0B", "figmaRef": null }
+      "primary": { "value": "#7CB124", "figmaRef": "Verde principal (1:989)", "usage": "ações primárias, destaques, foco de campo, acentos" },
+      "primary-hover": { "value": "#BADC41", "figmaRef": "InfoJr/Cores/Secundárias/Verde claro (1:545)" },
+      "primary-pressed": { "value": "#54AE27", "figmaRef": "InfoJr/Cores/Secundárias/Verde (1:561)" },
+      "primary-foreground": { "value": "#191919", "figmaRef": "1:538", "usage": "texto sobre verde; nunca branco (2,24:1)" },
+      "dark": { "value": "#566B09", "figmaRef": "InfoJr/Cores/Secundárias/Verde escuro" },
+      "deep": { "value": "#19720D", "figmaRef": "InfoJr/Cores/Secundárias/Verde profundo" },
+      "soft": { "value": "#A3E362", "figmaRef": "InfoJr/Cores/Secundárias/Verde suave" }
     },
     "surface": {
-      "background": { "value": "#FFFFFF", "figmaRef": null },
-      "muted": { "value": "#F1F5F9", "figmaRef": null },
-      "card": { "value": "#FFFFFF", "figmaRef": null },
-      "border": { "value": "#E2E8F0", "figmaRef": null }
+      "background": { "value": "#191919", "figmaRef": "InfoJr/Cores/Principais/Preto", "usage": "fundo da aplicação" },
+      "card": { "value": "#222222", "figmaRef": "1:625", "usage": "cards e campos de formulário" },
+      "raised": { "value": "#292929", "figmaRef": "1:626", "usage": "área secundária de card, hover de botão secundário, desabilitado" },
+      "pressed": { "value": "#454545", "figmaRef": "1:564", "usage": "botão secundário pressionado" },
+      "light": { "value": "#EFEFEF", "figmaRef": "Branco (1:989)", "usage": "superfície de contraste pontual, com texto preto" }
+    },
+    "border": {
+      "default": { "value": "#656263", "figmaRef": "InfoJr/Cores/Secundárias/Cinza escuro (1:586)", "usage": "campos" },
+      "strong": { "value": "#B6B6B6", "figmaRef": "InfoJr/Cores/Secundárias/Cinza claro (1:540)", "usage": "botão secundário" },
+      "subtle": { "value": "#454545", "figmaRef": "1:572", "usage": "controles desabilitados, divisores" },
+      "focus-ring": { "value": "#EFEFEF", "figmaRef": "1:552", "usage": "contorno de foco 2px com afastamento de 4px" },
+      "focus-input": { "value": "#7CB124", "figmaRef": "1:593", "usage": "campo em foco, borda 2px" },
+      "error": { "value": "#EFEFEF", "figmaRef": "1:607", "usage": "campo com erro: borda 2px tracejada + texto '! Erro:'" }
     },
     "text": {
-      "default": { "value": "#0F172A", "figmaRef": null },
-      "muted": { "value": "#475569", "figmaRef": null },
-      "inverse": { "value": "#FFFFFF", "figmaRef": null }
+      "default": { "value": "#EFEFEF", "figmaRef": "Branco (1:989)" },
+      "muted": { "value": "#B6B6B6", "figmaRef": "InfoJr/Cores/Secundárias/Cinza claro" },
+      "accent": { "value": "#7CB124", "figmaRef": "1:627", "usage": "rótulos/eyebrows e indicadores" },
+      "on-primary": { "value": "#191919", "figmaRef": "1:538" },
+      "on-light": { "value": "#191919", "figmaRef": "1:989" }
     },
     "state": {
-      "success": { "value": "#15803D", "figmaRef": null },
-      "warning": { "value": "#B45309", "figmaRef": null },
-      "danger": { "value": "#B91C1C", "figmaRef": null },
-      "info": { "value": "#0369A1", "figmaRef": null }
+      "success": { "value": "#7CB124", "figmaRef": "1:140", "usage": "confirmação; sempre com ícone e texto" },
+      "error": { "value": "#EFEFEF", "figmaRef": "1:607", "usage": "erro não depende de cor: marcador '!' + texto + contorno tracejado" }
+    },
+    "reserved": {
+      "lugobots-yellow": { "value": "#F1BC2E", "figmaRef": "1:1518", "usage": "EXCLUSIVO LugoBots. Não usar neste sistema" }
     }
   },
   "font": {
     "family": {
-      "sans": { "value": ["Inter", "system-ui", "sans-serif"], "figmaRef": null },
-      "display": { "value": ["Inter", "system-ui", "sans-serif"], "figmaRef": null }
+      "sans": { "value": ["Montserrat", "system-ui", "sans-serif"], "figmaRef": "InfoJr/Tipografia/Texto corrido", "usage": "texto corrido" },
+      "ui": { "value": ["Poppins", "system-ui", "sans-serif"], "figmaRef": "InfoJr/Tipografia/Título de apoio", "usage": "títulos de apoio, rótulos, botões, campos, legendas" },
+      "display": { "value": ["Geologica", "Poppins", "system-ui", "sans-serif"], "figmaRef": "InfoJr/Tipografia/Título de destaque", "usage": "títulos curtos e destaques; nunca blocos de texto" }
     },
-    "size": {
-      "xs": { "value": "0.75rem", "lineHeight": "1rem" },
-      "sm": { "value": "0.875rem", "lineHeight": "1.25rem" },
-      "base": { "value": "1rem", "lineHeight": "1.5rem" },
-      "lg": { "value": "1.125rem", "lineHeight": "1.75rem" },
-      "xl": { "value": "1.25rem", "lineHeight": "1.75rem" },
-      "2xl": { "value": "1.5rem", "lineHeight": "2rem" },
-      "3xl": { "value": "1.875rem", "lineHeight": "2.25rem" }
-    },
-    "weight": {
-      "regular": { "value": 400 },
-      "medium": { "value": 500 },
-      "semibold": { "value": 600 },
-      "bold": { "value": 700 }
+    "textStyle": {
+      "display": { "family": "display", "size": "40px", "lineHeight": "44px", "weight": 800, "letterSpacing": "-0.01em", "figmaRef": "InfoJr/Tipografia/Título de destaque" },
+      "heading": { "family": "ui", "size": "24px", "lineHeight": "32px", "weight": 700, "letterSpacing": "0", "figmaRef": "InfoJr/Tipografia/Título de apoio" },
+      "body": { "family": "sans", "size": "18px", "lineHeight": "28px", "weight": 500, "letterSpacing": "0", "figmaRef": "InfoJr/Tipografia/Texto corrido" },
+      "body-sm": { "family": "sans", "size": "16px", "lineHeight": "24px", "weight": 500, "letterSpacing": "0", "figmaRef": "1:633", "usage": "corpo mínimo (≥ 16px)" },
+      "button": { "family": "ui", "size": "16px", "lineHeight": "24px", "weight": 600, "letterSpacing": "0", "figmaRef": "1:538" },
+      "caption": { "family": "ui", "size": "14px", "lineHeight": "20px", "weight": 500, "letterSpacing": "0", "figmaRef": "InfoJr/Tipografia/Legenda e informação" },
+      "label": { "family": "ui", "size": "14px", "lineHeight": "20px", "weight": 500, "letterSpacing": "1px", "figmaRef": "1:905", "usage": "rótulos curtos em caixa alta" }
     }
   },
-  "radius": {
-    "sm": { "value": "0.25rem", "figmaRef": null },
-    "md": { "value": "0.5rem", "figmaRef": null },
-    "lg": { "value": "0.75rem", "figmaRef": null },
-    "full": { "value": "9999px" }
-  },
   "spacing": {
-    "base": { "value": "0.25rem", "note": "escala de 4px; confirmar grid no Figma" }
+    "1": { "value": "8px", "usage": "ícone / label" },
+    "2": { "value": "16px", "usage": "itens próximos" },
+    "3": { "value": "24px", "usage": "texto / ação; padding de card" },
+    "4": { "value": "32px", "usage": "interior de card/painel" },
+    "6": { "value": "48px", "usage": "entre módulos" },
+    "8": { "value": "64px", "usage": "entre seções" },
+    "$figmaRef": "1:679 (recomendação de aplicação, não norma original da marca)"
+  },
+  "size": {
+    "control": { "value": "48px", "figmaRef": "1:537", "usage": "altura de botão e alvo de toque mínimo" },
+    "input": { "value": "52px", "figmaRef": "1:586" },
+    "icon": { "value": "24px", "figmaRef": "1:646", "usage": "Lucide, traço 2px" }
+  },
+  "radius": {
+    "control": { "value": "6px", "figmaRef": "1:537", "usage": "botões e campos" },
+    "card": { "value": "8px", "figmaRef": "1:625" },
+    "focus": { "value": "10px", "figmaRef": "1:552", "usage": "anel de foco (raio do controle + afastamento)" }
   },
   "shadow": {
-    "card": { "value": "0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.08)", "figmaRef": null }
+    "none": { "value": "none", "figmaRef": "1:513", "usage": "manual orienta evitar acúmulo de sombras; hierarquia por superfície" }
+  },
+  "grid": {
+    "desktop": { "minWidth": "1280px", "columns": 12, "column": "64px", "gutter": "40px", "container": "1208px", "figmaRef": "1:781" },
+    "tablet": { "minWidth": "768px", "columns": 8, "margin": "32px", "gutter": "24px", "figmaRef": "1:244" },
+    "mobile": { "minWidth": "0px", "columns": 4, "margin": "24px", "gutter": "16px", "figmaRef": "1:244" }
   }
 }
