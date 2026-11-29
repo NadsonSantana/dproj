@@ -4,7 +4,7 @@
 
 | Passo | Resultado | Observação |
 |---|---|---|
-| Issues GitLab (#5, #6, #7) | **PENDENTE DE SINCRONIZAÇÃO** | Ambiente continua sem `glab`, MCP do GitLab ou token. Backlog atualizado com a issue #18 (tema claro) |
+| Issues (#5, #6, #7, #18) | OK | Criadas no GitHub e #5–#7 fechadas como concluídas; #18 aberta com andamento e aprovação do marketing comentados |
 | `docker-compose.yml` | OK | `postgres:17` + `redmine:6.1` (6.1.6) + `nginx:1.27-alpine`; healthchecks encadeados; só `127.0.0.1:8080` publicado. `docker compose config` sem erros |
 | Subida do ambiente | OK | `docker compose up -d --wait`: db, redmine e proxy saudáveis |
 | Setup DPROJ (`infra/redmine/dproj_setup.rb`) | OK | 8 status, 4 trackers, 5 papéis, 148 transições, 5 campos de tarefa + 1 de projeto, usuário `bot-integracoes`, dados de demonstração. Segunda execução sem duplicar registros (idempotente) |
@@ -23,5 +23,5 @@
 
 ## Ações necessárias do responsável
 
-1. Disponibilizar acesso ao GitLab e executar `python3 scripts/gitlab/import_issues.py --apply` (18 issues).
+1. ~~Sincronizar o backlog de issues.~~ Concluído no GitHub (18 issues).
 2. ~~Validar com marketing o tema claro (ADR-009) e a borda de campo no tema escuro (ADR-003).~~ Concluído em 2026-11-29: ambos aprovados, borda mantida em `#656263`.

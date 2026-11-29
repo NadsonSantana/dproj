@@ -1,23 +1,16 @@
-# Backlog de Issues GitLab
+# Backlog de Issues
 
-> Arquivo gerado por `python3 scripts/gitlab/import_issues.py --markdown`.
-> Fonte única: `scripts/gitlab/issues.json`. Não edite este arquivo manualmente.
+> Arquivo gerado por `python3 scripts/github/import_issues.py --markdown`.
+> Fonte única: `scripts/github/issues.json`. Não edite este arquivo manualmente.
 
-## Status de sincronização
-
-Pendente: o ambiente ainda não possui `glab`, MCP do GitLab nem token de API.
-Assim que o acesso estiver disponível, execute:
+As issues ficam em https://github.com/NadsonSantana/dproj/issues. Para criar as que faltarem:
 
 ```bash
-export GITLAB_URL=https://gitlab.com
-export GITLAB_TOKEN=<token com escopo api>
-export GITLAB_PROJECT_ID=<id do projeto>
-python3 scripts/gitlab/import_issues.py          # revisão (dry-run)
-python3 scripts/gitlab/import_issues.py --apply  # criação
+python3 scripts/github/import_issues.py          # revisão (dry-run)
+python3 scripts/github/import_issues.py --apply  # criação
 ```
 
-As referências `#N` usadas nos commits correspondem à coluna **Ref**. Em um
-projeto GitLab vazio, a importação em ordem preserva a mesma numeração (IID).
+As referências `#N` dos commits correspondem à coluna **Ref**, que é o número da issue no GitHub.
 
 ## Labels
 
@@ -37,26 +30,26 @@ projeto GitLab vazio, a importação em ordem preserva a mesma numeração (IID)
 
 ## Resumo
 
-| Ref | Título | Labels |
-|---|---|---|
-| #1 | [Etapa 0] Registrar ADRs iniciais e estrutura docs/adr | `Docs`, `DPROJ`, `DTEC`, `Etapa 0` |
-| #2 | [Etapa 0] Auditar API REST e modelo de dados do Redmine | `Docs`, `BFF`, `DPROJ`, `Etapa 0` |
-| #3 | [Etapa 0] Extrair identidade visual da InfoJr do Figma | `Frontend`, `Docs`, `Etapa 0` |
-| #4 | [Etapa 0] Backlog de issues GitLab e script de importação | `Docs`, `Infra`, `Etapa 0` |
-| #5 | [Etapa 1] docker-compose com Redmine oficial e PostgreSQL | `Infra`, `DTEC`, `Etapa 1` |
-| #6 | [Etapa 1] Guia de configuração do Redmine (papéis, workflow e custom fields) | `Docs`, `DPROJ`, `Etapa 1` |
-| #7 | [Etapa 1] ADR-004 e ADR-005 (infraestrutura e modelagem de workflow) | `Docs`, `Infra`, `Etapa 1` |
-| #8 | [Etapa 2] Inicializar Next.js (App Router) + TypeScript + Tailwind com tokens InfoJr | `Frontend`, `DTEC`, `Etapa 2` |
-| #9 | [Etapa 2] Cliente HTTP tipado do Redmine no BFF | `BFF`, `DTEC`, `Etapa 2` |
-| #10 | [Etapa 2] ADR-006 tipagem e tratamento de erros da API Redmine | `Docs`, `BFF`, `Etapa 2` |
-| #11 | [Etapa 3] Dashboard da Coordenação (visão portfólio) | `Frontend`, `BFF`, `DPROJ`, `Etapa 3` |
-| #12 | [Etapa 3] Board Kanban da Sprint com drag-and-drop | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` |
-| #13 | [Etapa 3] Painel de Alocação DPROJ + DTEC | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` |
-| #14 | [Etapa 3] ADR-007 gerenciamento de estado e fallback do Kanban + testes do BFF | `Docs`, `BFF`, `Etapa 3` |
-| #15 | [Etapa 4] Webhook GitLab -> BFF -> Redmine | `BFF`, `DTEC`, `Etapa 4` |
-| #16 | [Etapa 4] Notificações Discord (QA e reprovação) | `BFF`, `DPROJ`, `Etapa 4` |
-| #17 | [Etapa 4] ADR-008 integrações e README final | `Docs`, `Etapa 4` |
-| #18 | [Etapa 2] Tema claro opcional derivado da paleta InfoJr | `Frontend`, `Docs`, `Etapa 2` |
+| Ref | Título | Labels | Situação |
+|---|---|---|---|
+| #1 | [Etapa 0] Registrar ADRs iniciais e estrutura docs/adr | `Docs`, `DPROJ`, `DTEC`, `Etapa 0` | Concluída |
+| #2 | [Etapa 0] Auditar API REST e modelo de dados do Redmine | `Docs`, `BFF`, `DPROJ`, `Etapa 0` | Concluída |
+| #3 | [Etapa 0] Extrair identidade visual da InfoJr do Figma | `Frontend`, `Docs`, `Etapa 0` | Concluída |
+| #4 | [Etapa 0] Backlog de issues no GitHub e script de importação | `Docs`, `Infra`, `Etapa 0` | Concluída |
+| #5 | [Etapa 1] docker-compose com Redmine oficial e PostgreSQL | `Infra`, `DTEC`, `Etapa 1` | Concluída |
+| #6 | [Etapa 1] Guia de configuração do Redmine (papéis, workflow e custom fields) | `Docs`, `DPROJ`, `Etapa 1` | Concluída |
+| #7 | [Etapa 1] ADR-004 e ADR-005 (infraestrutura e modelagem de workflow) | `Docs`, `Infra`, `Etapa 1` | Concluída |
+| #8 | [Etapa 2] Inicializar Next.js (App Router) + TypeScript + Tailwind com tokens InfoJr | `Frontend`, `DTEC`, `Etapa 2` | Aberta |
+| #9 | [Etapa 2] Cliente HTTP tipado do Redmine no BFF | `BFF`, `DTEC`, `Etapa 2` | Aberta |
+| #10 | [Etapa 2] ADR-006 tipagem e tratamento de erros da API Redmine | `Docs`, `BFF`, `Etapa 2` | Aberta |
+| #11 | [Etapa 3] Dashboard da Coordenação (visão portfólio) | `Frontend`, `BFF`, `DPROJ`, `Etapa 3` | Aberta |
+| #12 | [Etapa 3] Board Kanban da Sprint com drag-and-drop | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Aberta |
+| #13 | [Etapa 3] Painel de Alocação DPROJ + DTEC | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Aberta |
+| #14 | [Etapa 3] ADR-007 gerenciamento de estado e fallback do Kanban + testes do BFF | `Docs`, `BFF`, `Etapa 3` | Aberta |
+| #15 | [Etapa 4] Webhook GitLab -> BFF -> Redmine | `BFF`, `DTEC`, `Etapa 4` | Aberta |
+| #16 | [Etapa 4] Notificações Discord (QA e reprovação) | `BFF`, `DPROJ`, `Etapa 4` | Aberta |
+| #17 | [Etapa 4] ADR-008 integrações e README final | `Docs`, `Etapa 4` | Aberta |
+| #18 | [Etapa 2] Tema claro opcional derivado da paleta InfoJr | `Frontend`, `Docs`, `Etapa 2` | Aberta |
 
 ## Etapa 0 - Descoberta e Governança
 
@@ -68,9 +61,9 @@ Criar o diretório `docs/adr/` com índice e os registros ADR-001 (arquitetura h
 
 ### Critérios de aceite
 
-- [ ] `docs/adr/README.md` lista todos os ADRs com status
-- [ ] ADR-001, ADR-002 e ADR-003 contêm Status, Contexto, Decisão, Alternativas Consideradas e Consequências
-- [ ] Nenhum documento menciona ferramentas de IA como autoras
+- [x] `docs/adr/README.md` lista todos os ADRs com status
+- [x] ADR-001, ADR-002 e ADR-003 contêm Status, Contexto, Decisão, Alternativas Consideradas e Consequências
+- [x] Nenhum documento menciona ferramentas de IA como autoras
 
 ### #2 — [Etapa 0] Auditar API REST e modelo de dados do Redmine
 
@@ -80,9 +73,9 @@ Mapear recursos nativos (Projects, Issues, Trackers, Issue Statuses, Versions, C
 
 ### Critérios de aceite
 
-- [ ] `docs/ARQUITETURA_E_IDENTIDADE.md` contém tabela de endpoints, filtros e permissões exigidas
-- [ ] Mapeamento De/Para Project/Version/Tracker/Workflow documentado
-- [ ] Limitações da API (workflow não exposto, ausência de webhooks nativos) registradas
+- [x] `docs/ARQUITETURA_E_IDENTIDADE.md` contém tabela de endpoints, filtros e permissões exigidas
+- [x] Mapeamento De/Para Project/Version/Tracker/Workflow documentado
+- [x] Limitações da API (workflow não exposto, ausência de webhooks nativos) registradas
 
 ### #3 — [Etapa 0] Extrair identidade visual da InfoJr do Figma
 
@@ -92,22 +85,22 @@ Extrair paleta, tipografia, espaçamentos, bordas e componentes base do Guia de 
 
 ### Critérios de aceite
 
-- [ ] Tokens registrados em `design-tokens/infojr.tokens.json` com origem rastreável (`figmaRef`)
-- [ ] Preset Tailwind em `design-tokens/tailwind-preset.js` consumindo os tokens
-- [ ] Contraste de pares texto/fundo validado (WCAG AA) e divergências registradas
-- [ ] Referências visuais das pranchas em `docs/design/`
+- [x] Tokens registrados em `design-tokens/infojr.tokens.json` com origem rastreável (`figmaRef`)
+- [x] Preset Tailwind em `design-tokens/tailwind-preset.js` consumindo os tokens
+- [x] Contraste de pares texto/fundo validado (WCAG AA) e divergências registradas
+- [x] Referências visuais das pranchas em `docs/design/`
 
-### #4 — [Etapa 0] Backlog de issues GitLab e script de importação
+### #4 — [Etapa 0] Backlog de issues no GitHub e script de importação
 
 **Labels:** `Docs`, `Infra`, `Etapa 0`
 
-Manter o backlog das Etapas 0 a 4 em `scripts/gitlab/issues.json` (fonte única), gerar `docs/GITLAB_ISSUES_BACKLOG.md` e fornecer script idempotente de importação via API REST do GitLab.
+Manter o backlog das Etapas 0 a 4 em `scripts/github/issues.json` (fonte única), gerar `docs/ISSUES_BACKLOG.md` e fornecer script idempotente de criação das issues no GitHub.
 
 ### Critérios de aceite
 
-- [ ] `scripts/gitlab/import_issues.py --markdown` regenera o backlog em Markdown
-- [ ] `scripts/gitlab/import_issues.py --apply` cria labels, milestones e issues sem duplicar títulos existentes
-- [ ] `--dry-run` é o comportamento padrão
+- [x] `scripts/github/import_issues.py --markdown` regenera o backlog em Markdown
+- [x] `scripts/github/import_issues.py --apply` cria labels, milestones e issues sem duplicar títulos existentes
+- [x] Dry-run é o comportamento padrão
 
 ## Etapa 1 - Infraestrutura e Core Redmine
 
@@ -119,10 +112,10 @@ Criar `docker-compose.yml` com serviços `db` (PostgreSQL, volume persistente, h
 
 ### Critérios de aceite
 
-- [ ] `docker compose config` executa sem erros
-- [ ] Volume nomeado para dados do PostgreSQL e arquivos do Redmine
-- [ ] Nenhuma credencial real versionada; apenas `.env.example`
-- [ ] Redmine acessível localmente após `docker compose up -d`
+- [x] `docker compose config` executa sem erros
+- [x] Volume nomeado para dados do PostgreSQL e arquivos do Redmine
+- [x] Nenhuma credencial real versionada; apenas `.env.example`
+- [x] Redmine acessível localmente após `docker compose up -d`
 
 ### #6 — [Etapa 1] Guia de configuração do Redmine (papéis, workflow e custom fields)
 
@@ -132,9 +125,9 @@ Criar `docs/SETUP_REDMINE.md`: ativação da API REST, papéis (Diretor/Coordena
 
 ### Critérios de aceite
 
-- [ ] Passo a passo reproduzível a partir de uma instalação limpa
-- [ ] Matriz de transições do workflow por papel documentada
-- [ ] Somente o papel PM pode mover `Aguardando Merge (PM)` -> `Concluído`
+- [x] Passo a passo reproduzível a partir de uma instalação limpa
+- [x] Matriz de transições do workflow por papel documentada
+- [x] Somente o papel PM pode mover `Aguardando Merge (PM)` -> `Concluído`
 
 ### #7 — [Etapa 1] ADR-004 e ADR-005 (infraestrutura e modelagem de workflow)
 
@@ -144,7 +137,7 @@ Registrar ADR-004 (infraestrutura Docker + PostgreSQL) e ADR-005 (modelagem de w
 
 ### Critérios de aceite
 
-- [ ] ADRs no formato padrão e indexados em `docs/adr/README.md`
+- [x] ADRs no formato padrão e indexados em `docs/adr/README.md`
 
 ## Etapa 2 - Fundação Frontend e BFF
 

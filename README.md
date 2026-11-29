@@ -12,7 +12,7 @@ Interface de coordenação de projetos da Diretoria de Projetos (DPROJ) da InfoJ
 |---|---|
 | 0 — Descoberta e governança | Concluída ([log](docs/logs/ETAPA_0_LOG.md)) |
 | 1 — Infraestrutura e core Redmine | Concluída ([log](docs/logs/ETAPA_1_LOG.md)) |
-| 2 a 4 | Planejadas ([backlog](docs/GITLAB_ISSUES_BACKLOG.md)) |
+| 2 a 4 | Planejadas ([issues](https://github.com/NadsonSantana/dproj/issues), [backlog](docs/ISSUES_BACKLOG.md)) |
 
 ## Subir o Redmine local
 
@@ -37,7 +37,7 @@ node design-tokens/check-contrast.js  # valida contraste WCAG nos dois temas
 - [Arquitetura e Identidade](docs/ARQUITETURA_E_IDENTIDADE.md) — visão geral, auditoria da API Redmine, mapeamento De/Para, design tokens e temas
 - [Setup do Redmine](docs/SETUP_REDMINE.md) — infraestrutura, workflow, papéis e campos personalizados
 - [ADRs](docs/adr/README.md) — decisões arquiteturais
-- [Backlog de Issues GitLab](docs/GITLAB_ISSUES_BACKLOG.md) — Etapas 0 a 4
+- [Backlog de Issues](docs/ISSUES_BACKLOG.md) — Etapas 0 a 4, publicadas nas [issues do GitHub](https://github.com/NadsonSantana/dproj/issues)
 
 ## Estrutura
 
@@ -46,7 +46,7 @@ design-tokens/        tokens InfoJr, temas (theme.css), preset Tailwind, verific
 docs/                 arquitetura, setup, ADRs, backlog, referências visuais e logs de execução
 infra/nginx/          proxy do Redmine com CORS restrito
 infra/redmine/        script de configuração da DPROJ (status, papéis, workflow, campos)
-scripts/gitlab/       backlog (fonte única) e importador para a API do GitLab
+scripts/github/       backlog (fonte única) e criação das issues no GitHub
 scripts/redmine/      validação automatizada da API REST
 docker-compose.yml    PostgreSQL + Redmine + proxy
 ```

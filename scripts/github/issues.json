@@ -89,7 +89,8 @@
         "`docs/adr/README.md` lista todos os ADRs com status",
         "ADR-001, ADR-002 e ADR-003 contêm Status, Contexto, Decisão, Alternativas Consideradas e Consequências",
         "Nenhum documento menciona ferramentas de IA como autoras"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 2,
@@ -106,7 +107,8 @@
         "`docs/ARQUITETURA_E_IDENTIDADE.md` contém tabela de endpoints, filtros e permissões exigidas",
         "Mapeamento De/Para Project/Version/Tracker/Workflow documentado",
         "Limitações da API (workflow não exposto, ausência de webhooks nativos) registradas"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 3,
@@ -123,23 +125,25 @@
         "Preset Tailwind em `design-tokens/tailwind-preset.js` consumindo os tokens",
         "Contraste de pares texto/fundo validado (WCAG AA) e divergências registradas",
         "Referências visuais das pranchas em `docs/design/`"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 4,
-      "title": "[Etapa 0] Backlog de issues GitLab e script de importação",
+      "title": "[Etapa 0] Backlog de issues no GitHub e script de importação",
       "milestone": "Etapa 0 - Descoberta e Governança",
       "labels": [
         "Docs",
         "Infra",
         "Etapa 0"
       ],
-      "description": "Manter o backlog das Etapas 0 a 4 em `scripts/gitlab/issues.json` (fonte única), gerar `docs/GITLAB_ISSUES_BACKLOG.md` e fornecer script idempotente de importação via API REST do GitLab.",
+      "description": "Manter o backlog das Etapas 0 a 4 em `scripts/github/issues.json` (fonte única), gerar `docs/ISSUES_BACKLOG.md` e fornecer script idempotente de criação das issues no GitHub.",
       "acceptance": [
-        "`scripts/gitlab/import_issues.py --markdown` regenera o backlog em Markdown",
-        "`scripts/gitlab/import_issues.py --apply` cria labels, milestones e issues sem duplicar títulos existentes",
-        "`--dry-run` é o comportamento padrão"
-      ]
+        "`scripts/github/import_issues.py --markdown` regenera o backlog em Markdown",
+        "`scripts/github/import_issues.py --apply` cria labels, milestones e issues sem duplicar títulos existentes",
+        "Dry-run é o comportamento padrão"
+      ],
+      "state": "closed"
     },
     {
       "ref": 5,
@@ -156,7 +160,8 @@
         "Volume nomeado para dados do PostgreSQL e arquivos do Redmine",
         "Nenhuma credencial real versionada; apenas `.env.example`",
         "Redmine acessível localmente após `docker compose up -d`"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 6,
@@ -172,7 +177,8 @@
         "Passo a passo reproduzível a partir de uma instalação limpa",
         "Matriz de transições do workflow por papel documentada",
         "Somente o papel PM pode mover `Aguardando Merge (PM)` -> `Concluído`"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 7,
@@ -186,7 +192,8 @@
       "description": "Registrar ADR-004 (infraestrutura Docker + PostgreSQL) e ADR-005 (modelagem de workflow e custom fields no Redmine).",
       "acceptance": [
         "ADRs no formato padrão e indexados em `docs/adr/README.md`"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 8,

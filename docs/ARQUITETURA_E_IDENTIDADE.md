@@ -236,4 +236,3 @@ A regra "somente PM conclui" é imposta **no workflow do Redmine**, não no fron
 ## 5. Próximos passos
 
 - Etapa 2: carregar Montserrat, Poppins e Geologica via `next/font/google`, aplicar o preset e o `theme.css` de `design-tokens/`, implementar a troca de tema e o cliente BFF com releitura após `PUT` de status (seção 3.4).
-- Sincronizar o backlog com o GitLab assim que houver token (ver [`GITLAB_ISSUES_BACKLOG.md`](GITLAB_ISSUES_BACKLOG.md)).
