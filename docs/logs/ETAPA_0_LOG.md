@@ -13,5 +13,5 @@
 
 ## Ações necessárias do responsável
 
-1. Validar com marketing a borda de campo (`#656263`, 2,64:1, abaixo de 3:1) — ver `docs/ARQUITETURA_E_IDENTIDADE.md`, seção 2.6.
+1. ~~Validar com marketing a borda de campo (`#656263`, 2,64:1, abaixo de 3:1).~~ Concluído em 2026-11-29: borda aprovada como no manual.
 2. Disponibilizar `GITLAB_URL`, `GITLAB_TOKEN` (escopo `api`) e `GITLAB_PROJECT_ID`, ou instalar e autenticar o `glab`, e executar `python3 scripts/gitlab/import_issues.py --apply`.

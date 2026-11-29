@@ -9,7 +9,7 @@
     "figmaRef": "Valores com 'figmaRef' começando por 'InfoJr/' são variáveis do Figma; os demais são ids de nó das pranchas de onde o valor foi lido",
     "themes": {
       "dark": "padrão da marca (manual)",
-      "light": "extensão derivada da paleta; não consta no manual, validar com marketing. Campos sem \"light\" usam o mesmo valor nos dois temas"
+      "light": "extensão derivada da paleta; não consta no manual, validado pelo marketing em 2026-11-29. Campos sem \"light\" usam o mesmo valor nos dois temas"
     }
   },
   "color": {

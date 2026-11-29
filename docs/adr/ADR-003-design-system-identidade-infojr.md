@@ -53,4 +53,6 @@ Decisões complementares derivadas do manual:
 4. **Breakpoints reduzidos a `md` (768) e `xl` (1280)**, alinhados aos formatos mobile/tablet/desktop do manual.
 5. **Sombras desativadas:** hierarquia por diferença de superfície (`#191919` → `#222` → `#292929`).
 
-Trade-off identificado: a borda de campo especificada (`#656263` sobre `#222`, 2,64:1) fica abaixo de 3:1 (WCAG 1.4.11). Mantida conforme o manual até validação com marketing; alternativa proposta `line-strong` (`#B6B6B6`).
+Trade-off identificado: a borda de campo especificada (`#656263` sobre `#222`, 2,64:1) fica abaixo de 3:1 (WCAG 1.4.11). Mantida conforme o manual; alternativa considerada: `line-strong` (`#B6B6B6`).
+
+**Validação (2026-11-29):** o marketing aprovou a borda de campo `#656263` no tema escuro, como especificada no manual. A alternativa `#B6B6B6` foi descartada. A exceção continua sinalizada como "ACEITO" em `design-tokens/check-contrast.js`.

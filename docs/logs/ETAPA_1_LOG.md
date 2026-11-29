@@ -11,7 +11,7 @@
 | Validação da API (`scripts/redmine/validate_api.py`) | OK — 28/28 | Autenticação, `401` sem chave, `412` para Switch-User inválido, esteira completa por papel, bloqueios, `allowed_statuses`, autoria no journal, regras do bot e CORS |
 | `docs/SETUP_REDMINE.md` | OK | Passo a passo, matriz de workflow, papéis, campos e operação |
 | ADR-004 e ADR-005 | OK | Indexados em `docs/adr/README.md` |
-| Tema claro (pedido extra) | OK | O manual não define tema claro. Tema derivado da paleta em `design-tokens/` (`theme.css`, `check-contrast.js`), ADR-009 e issue #18. Pendente de validação com marketing |
+| Tema claro (pedido extra) | OK | O manual não define tema claro. Tema derivado da paleta em `design-tokens/` (`theme.css`, `check-contrast.js`), ADR-009 e issue #18. Validado pelo marketing em 2026-11-29 |
 
 ## Achados
 
@@ -24,4 +24,4 @@
 ## Ações necessárias do responsável
 
 1. Disponibilizar acesso ao GitLab e executar `python3 scripts/gitlab/import_issues.py --apply` (18 issues).
-2. Validar com marketing o tema claro (ADR-009) e a borda de campo no tema escuro (ADR-003).
+2. ~~Validar com marketing o tema claro (ADR-009) e a borda de campo no tema escuro (ADR-003).~~ Concluído em 2026-11-29: ambos aprovados, borda mantida em `#656263`.

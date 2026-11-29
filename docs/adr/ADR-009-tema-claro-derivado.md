@@ -1,6 +1,6 @@
 # ADR-009: Tema Claro Opcional Derivado da Paleta InfoJr
 
-- **Status:** Aceito (valores pendentes de validação com marketing)
+- **Status:** Aceito (validado pelo marketing em 2026-11-29)
 - **Data:** 2026-11-29
 - **Issue:** #18
 
@@ -46,7 +46,7 @@ O ponto crítico é o verde principal: `#7CB124` sobre `#EFEFEF` tem 2,24:1 e n�
 
 ### Trade-offs
 
-- **Extensão não prevista no manual**: precisa de aprovação do marketing; se recusada, basta não expor o seletor de tema.
+- **Extensão não prevista no manual**: aprovada pelo marketing em 2026-11-29. Mudanças futuras na paleta do tema claro também precisam de aprovação.
 - Dois verdes com papéis diferentes (`#7CB124` para preenchimento, `#19720D` para texto no claro) exigem disciplina: no código, usar sempre os tokens semânticos (`content-accent`, `brand-primary`), nunca o hex.
 - O botão primário sobre o fundo claro tem 2,24:1 de contraste de limite; a identificação depende do rótulo (6,84:1), como já ocorre na marca.
 - Telas e capturas precisam ser revisadas nos dois temas.

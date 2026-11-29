@@ -105,11 +105,11 @@ Contrastes recalculados a partir dos tokens (sRGB, luminância relativa) — coi
 
 Regras adotadas: corpo ≥ 16 px, alvos de toque 48×48, foco visível em todos os controles, erros e confirmações com texto + marcador (nunca só cor), labels sempre visíveis.
 
-**Observação para a DTEC:** a borda de campo do manual fica abaixo do contraste recomendado para limites de componentes. O campo continua identificável pelo label visível e pelo fundo `#222`, mas recomenda-se validar com a área de marketing o uso de `line-strong` (`#B6B6B6`, 7,85:1) nos campos do sistema interno.
+**Borda de campo no tema escuro — validada pelo marketing em 2026-11-29:** mantém-se `#656263`, como no manual. Ela fica abaixo de 3:1, mas o campo continua identificável pelo label sempre visível, pelo fundo `#222` e pela borda verde de 2px no foco. A alternativa `line-strong` (`#B6B6B6`, 7,85:1) foi descartada.
 
 ### 2.7 Tema claro (extensão)
 
-O manual **não define um tema claro**: as pranchas mostram superfícies claras só como aplicação pontual ("Clareza também no claro", prancha 02; "Duas formas de aplicar", guia de hierarquia) e pedem para não inverter o predomínio dark. O sistema oferece um tema claro **opcional**, derivado exclusivamente da paleta oficial, com o escuro como padrão ([ADR-009](adr/ADR-009-tema-claro-derivado.md)).
+O manual **não define um tema claro**: as pranchas mostram superfícies claras só como aplicação pontual ("Clareza também no claro", prancha 02; "Duas formas de aplicar", guia de hierarquia) e pedem para não inverter o predomínio dark. O sistema oferece um tema claro **opcional**, derivado exclusivamente da paleta oficial, com o escuro como padrão ([ADR-009](adr/ADR-009-tema-claro-derivado.md)). **Validado pelo marketing em 2026-11-29.**
 
 | Token | Escuro (manual) | Claro (derivado) | Motivo |
 |---|---|---|---|
@@ -236,5 +236,4 @@ A regra "somente PM conclui" é imposta **no workflow do Redmine**, não no fron
 ## 5. Próximos passos
 
 - Etapa 2: carregar Montserrat, Poppins e Geologica via `next/font/google`, aplicar o preset e o `theme.css` de `design-tokens/`, implementar a troca de tema e o cliente BFF com releitura após `PUT` de status (seção 3.4).
-- Validar com marketing a cor de borda dos campos no tema escuro (seção 2.6) e o tema claro derivado (seção 2.7).
 - Sincronizar o backlog com o GitLab assim que houver token (ver [`GITLAB_ISSUES_BACKLOG.md`](GITLAB_ISSUES_BACKLOG.md)).

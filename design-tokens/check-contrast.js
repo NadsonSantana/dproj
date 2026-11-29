@@ -53,7 +53,7 @@ for (const theme of THEMES) {
     const ok = r >= min;
     const known = !ok && opts.knownIssue === theme;
     if (!ok && !known) failed = true;
-    const status = ok ? "ok" : known ? "ACEITO (manual; ver ADR-003)" : "FALHA";
+    const status = ok ? "ok" : known ? "ACEITO (validado; ADR-003)" : "FALHA";
     console.log(`  ${status.padEnd(28)} ${r.toFixed(2).padStart(5)}:1 (mín ${min})  ${label}: ${get(fg)} sobre ${get(bg)}`);
   }
 }
