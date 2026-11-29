@@ -348,6 +348,24 @@
         "README permite subir o ambiente do zero",
         "`npm run build` final sem erros"
       ]
+    },
+    {
+      "ref": 18,
+      "title": "[Etapa 2] Tema claro opcional derivado da paleta InfoJr",
+      "milestone": "Etapa 2 - Fundação Frontend e BFF",
+      "labels": [
+        "Frontend",
+        "Docs",
+        "Etapa 2"
+      ],
+      "description": "O manual da InfoJr é dark-first e não define tema claro. Derivar um tema claro opcional apenas com cores da paleta, mantendo o escuro como padrão. Tokens, geração de CSS, verificação de contraste e ADR-009 adiantados na Etapa 1; seletor de tema e persistência por usuário na Etapa 2.",
+      "acceptance": [
+        "Tokens com valor `light` e `theme.css` gerado por `design-tokens/build-css.js`",
+        "`node design-tokens/check-contrast.js` sem falhas nos dois temas",
+        "ADR-009 registrado e indexado",
+        "Seletor de tema na interface com escolha persistida por usuário (Etapa 2)",
+        "Aprovação do marketing registrada na issue"
+      ]
     }
   ]
 }

@@ -56,6 +56,7 @@ projeto GitLab vazio, a importação em ordem preserva a mesma numeração (IID)
 | #15 | [Etapa 4] Webhook GitLab -> BFF -> Redmine | `BFF`, `DTEC`, `Etapa 4` |
 | #16 | [Etapa 4] Notificações Discord (QA e reprovação) | `BFF`, `DPROJ`, `Etapa 4` |
 | #17 | [Etapa 4] ADR-008 integrações e README final | `Docs`, `Etapa 4` |
+| #18 | [Etapa 2] Tema claro opcional derivado da paleta InfoJr | `Frontend`, `Docs`, `Etapa 2` |
 
 ## Etapa 0 - Descoberta e Governança
 
@@ -267,3 +268,19 @@ Registrar ADR-008 (webhooks GitLab e Discord) e atualizar o README com instruç�
 - [ ] ADR no formato padrão e indexado
 - [ ] README permite subir o ambiente do zero
 - [ ] `npm run build` final sem erros
+
+## Etapa 2 - Fundação Frontend e BFF
+
+### #18 — [Etapa 2] Tema claro opcional derivado da paleta InfoJr
+
+**Labels:** `Frontend`, `Docs`, `Etapa 2`
+
+O manual da InfoJr é dark-first e não define tema claro. Derivar um tema claro opcional apenas com cores da paleta, mantendo o escuro como padrão. Tokens, geração de CSS, verificação de contraste e ADR-009 adiantados na Etapa 1; seletor de tema e persistência por usuário na Etapa 2.
+
+### Critérios de aceite
+
+- [ ] Tokens com valor `light` e `theme.css` gerado por `design-tokens/build-css.js`
+- [ ] `node design-tokens/check-contrast.js` sem falhas nos dois temas
+- [ ] ADR-009 registrado e indexado
+- [ ] Seletor de tema na interface com escolha persistida por usuário (Etapa 2)
+- [ ] Aprovação do marketing registrada na issue
