@@ -1,7 +1,10 @@
 // Preset Tailwind com a identidade visual da InfoJr.
 // Os valores vêm de infojr.tokens.json; não declare cores ou fontes direto aqui.
+// Cores apontam para variáveis CSS de theme.css, então o tema (escuro/claro) troca sem recompilar.
 // Uso (Etapa 2): tailwind.config -> presets: [require("../design-tokens/tailwind-preset")]
+//                e importar design-tokens/theme.css no CSS global.
 const tokens = require("./infojr.tokens.json");
+const { colorGroups, cssVar } = require("./themes");
 
 const values = (group) =>
   Object.fromEntries(
@@ -10,9 +13,21 @@ const values = (group) =>
       .map(([name, token]) => [name, token.value]),
   );
 
-const { reserved, ...colors } = tokens.color;
+// Nome da classe Tailwind por grupo de tokens: bg-surface-card, border-line-default, text-content-muted...
+const CLASS_PREFIX = { brand: "brand", surface: "surface", border: "line", text: "content", state: "state" };
+
+const colors = Object.fromEntries(
+  Object.entries(colorGroups).map(([group, entries]) => [
+    CLASS_PREFIX[group],
+    Object.fromEntries(
+      Object.keys(entries).map((name) => [name, `rgb(var(${cssVar(group, name)}) / <alpha-value>)`]),
+    ),
+  ]),
+);
+
 const { grid } = tokens;
 
+// Sem darkMode: o tema troca pelas variáveis CSS; não use variantes dark: nos componentes.
 module.exports = {
   theme: {
     screens: {
@@ -20,13 +35,7 @@ module.exports = {
       xl: grid.desktop.minWidth,
     },
     extend: {
-      colors: {
-        brand: values(colors.brand),
-        surface: values(colors.surface),
-        line: values(colors.border),
-        content: values(colors.text),
-        state: values(colors.state),
-      },
+      colors,
       fontFamily: values(tokens.font.family),
       fontSize: Object.fromEntries(
         Object.entries(tokens.font.textStyle).map(([name, t]) => [

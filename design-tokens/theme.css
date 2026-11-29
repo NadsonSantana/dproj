@@ -1,0 +1,61 @@
+/* Gerado por design-tokens/build-css.js a partir de infojr.tokens.json. Não editar. */
+/* Tema escuro é o padrão da marca; o claro é ativado com data-theme="light" no <html>. */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --infojr-brand-primary: 124 177 36; /* #7CB124 */
+  --infojr-brand-primary-hover: 186 220 65; /* #BADC41 */
+  --infojr-brand-primary-pressed: 84 174 39; /* #54AE27 */
+  --infojr-brand-primary-foreground: 25 25 25; /* #191919 */
+  --infojr-brand-dark: 86 107 9; /* #566B09 */
+  --infojr-brand-deep: 25 114 13; /* #19720D */
+  --infojr-brand-soft: 163 227 98; /* #A3E362 */
+  --infojr-surface-background: 25 25 25; /* #191919 */
+  --infojr-surface-card: 34 34 34; /* #222222 */
+  --infojr-surface-raised: 41 41 41; /* #292929 */
+  --infojr-surface-pressed: 69 69 69; /* #454545 */
+  --infojr-surface-inverse: 239 239 239; /* #EFEFEF */
+  --infojr-border-default: 101 98 99; /* #656263 */
+  --infojr-border-strong: 182 182 182; /* #B6B6B6 */
+  --infojr-border-subtle: 69 69 69; /* #454545 */
+  --infojr-border-focus-ring: 239 239 239; /* #EFEFEF */
+  --infojr-border-focus-input: 124 177 36; /* #7CB124 */
+  --infojr-border-error: 239 239 239; /* #EFEFEF */
+  --infojr-text-default: 239 239 239; /* #EFEFEF */
+  --infojr-text-muted: 182 182 182; /* #B6B6B6 */
+  --infojr-text-accent: 124 177 36; /* #7CB124 */
+  --infojr-text-on-primary: 25 25 25; /* #191919 */
+  --infojr-text-on-inverse: 25 25 25; /* #191919 */
+  --infojr-state-success: 124 177 36; /* #7CB124 */
+  --infojr-state-error: 239 239 239; /* #EFEFEF */
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --infojr-brand-primary: 124 177 36; /* #7CB124 */
+  --infojr-brand-primary-hover: 186 220 65; /* #BADC41 */
+  --infojr-brand-primary-pressed: 84 174 39; /* #54AE27 */
+  --infojr-brand-primary-foreground: 25 25 25; /* #191919 */
+  --infojr-brand-dark: 86 107 9; /* #566B09 */
+  --infojr-brand-deep: 25 114 13; /* #19720D */
+  --infojr-brand-soft: 163 227 98; /* #A3E362 */
+  --infojr-surface-background: 239 239 239; /* #EFEFEF */
+  --infojr-surface-card: 255 255 255; /* #FFFFFF */
+  --infojr-surface-raised: 228 228 228; /* #E4E4E4 */
+  --infojr-surface-pressed: 214 214 214; /* #D6D6D6 */
+  --infojr-surface-inverse: 25 25 25; /* #191919 */
+  --infojr-border-default: 101 98 99; /* #656263 */
+  --infojr-border-strong: 25 25 25; /* #191919 */
+  --infojr-border-subtle: 214 214 214; /* #D6D6D6 */
+  --infojr-border-focus-ring: 25 25 25; /* #191919 */
+  --infojr-border-focus-input: 25 114 13; /* #19720D */
+  --infojr-border-error: 25 25 25; /* #191919 */
+  --infojr-text-default: 25 25 25; /* #191919 */
+  --infojr-text-muted: 101 98 99; /* #656263 */
+  --infojr-text-accent: 25 114 13; /* #19720D */
+  --infojr-text-on-primary: 25 25 25; /* #191919 */
+  --infojr-text-on-inverse: 239 239 239; /* #EFEFEF */
+  --infojr-state-success: 25 114 13; /* #19720D */
+  --infojr-state-error: 25 25 25; /* #191919 */
+}
