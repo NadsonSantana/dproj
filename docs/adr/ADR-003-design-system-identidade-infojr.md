@@ -1,12 +1,12 @@
 # ADR-003: Design System com Tokens da Identidade InfoJr no Tailwind CSS
 
-- **Status:** Aceito (valores dos tokens pendentes de extração do Figma)
+- **Status:** Aceito
 - **Data:** 2026-11-29
 - **Issue:** #3
 
 ## Contexto
 
-A interface deve seguir a identidade visual oficial da InfoJr, mantida no Figma (`PGeNoafQKBypO0grHzUVhS`, nó `1:4`). O frontend usará Tailwind CSS (ADR-001). Sem uma camada de tokens, cores e fontes tendem a ser escritas diretamente nos componentes, o que torna cada ajuste de marca uma busca-e-substitui pelo código.
+A interface deve seguir a identidade visual oficial da InfoJr, mantida no Figma (inicialmente indicado o arquivo `PGeNoafQKBypO0grHzUVhS`; ver Atualização). O frontend usará Tailwind CSS (ADR-001). Sem uma camada de tokens, cores e fontes tendem a ser escritas diretamente nos componentes, o que torna cada ajuste de marca uma busca-e-substitui pelo código.
 
 Na Etapa 0, o MCP do Figma estava autenticado, mas o arquivo não está compartilhado com a conta com permissão de edição, requisito do MCP para leitura. Portanto os valores exatos ainda não foram extraídos.
 
@@ -40,3 +40,17 @@ Na Etapa 0, o MCP do Figma estava autenticado, mas o arquivo não está comparti
 - Até a liberação do Figma, telas construídas terão aparência provisória e exigirão revisão visual após a extração.
 - Nomes semânticos exigem disciplina: classes de cor crua do Tailwind (`bg-blue-500`) devem ser evitadas em revisão de código.
 - Se o Figma não definir algum token (ex.: estados), a escolha ficará com a DTEC e deverá ser validada com a área de marketing.
+
+## Atualização — 2026-11-29: extração concluída
+
+A extração foi feita sobre o **Guia de Estilo Web / InfoJr UFBA** (arquivo Figma `6aK1ZSqufdDjCm1wMqhuKn`), que substitui o arquivo inicialmente indicado. Os valores provisórios foram descartados. Resultado detalhado em `docs/ARQUITETURA_E_IDENTIDADE.md`, seção 2.
+
+Decisões complementares derivadas do manual:
+
+1. **Tema dark como padrão** (`#191919` de fundo, `#EFEFEF` de texto, `#7CB124` para ações). Não haverá tema claro no MVP; `surface-light` é usado apenas em contrastes pontuais.
+2. **Três famílias com papéis fixos:** Montserrat (corpo), Poppins (interface, títulos de apoio, botões, legendas) e Geologica ExtraBold (títulos curtos de destaque).
+3. **Sem cores de "perigo/aviso" próprias:** o manual não define vermelho/amarelo e orienta que estados não dependam de cor. Erros usam contorno tracejado + marcador "!" + texto; sucesso usa o verde principal com ícone e texto. O amarelo `#F1BC2E` é exclusivo da LugoBots e fica em `color.reserved`, fora do preset.
+4. **Breakpoints reduzidos a `md` (768) e `xl` (1280)**, alinhados aos formatos mobile/tablet/desktop do manual.
+5. **Sombras desativadas:** hierarquia por diferença de superfície (`#191919` → `#222` → `#292929`).
+
+Trade-off identificado: a borda de campo especificada (`#656263` sobre `#222`, 2,64:1) fica abaixo de 3:1 (WCAG 1.4.11). Mantida conforme o manual até validação com marketing; alternativa proposta `line-strong` (`#B6B6B6`).

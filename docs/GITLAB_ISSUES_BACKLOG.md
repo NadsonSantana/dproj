@@ -87,14 +87,14 @@ Mapear recursos nativos (Projects, Issues, Trackers, Issue Statuses, Versions, C
 
 **Labels:** `Frontend`, `Docs`, `Etapa 0`
 
-Extrair paleta, tipografia, espaçamentos, bordas e componentes base do arquivo Figma oficial e preparar `design-tokens/` para alimentar o `tailwind.config`.
+Extrair paleta, tipografia, espaçamentos, bordas e componentes base do Guia de Estilo Web InfoJr no Figma (arquivo `6aK1ZSqufdDjCm1wMqhuKn`) e preparar `design-tokens/` para alimentar o `tailwind.config`.
 
 ### Critérios de aceite
 
-- [ ] Tokens registrados em `design-tokens/infojr.tokens.json` com origem rastreável (nó do Figma)
+- [ ] Tokens registrados em `design-tokens/infojr.tokens.json` com origem rastreável (`figmaRef`)
 - [ ] Preset Tailwind em `design-tokens/tailwind-preset.js` consumindo os tokens
-- [ ] Contraste de pares texto/fundo validado (WCAG AA)
-- [ ] BLOQUEIO ATUAL: arquivo Figma sem acesso para a conta autenticada no MCP; valores marcados como provisórios até liberação
+- [ ] Contraste de pares texto/fundo validado (WCAG AA) e divergências registradas
+- [ ] Referências visuais das pranchas em `docs/design/`
 
 ### #4 — [Etapa 0] Backlog de issues GitLab e script de importação
 

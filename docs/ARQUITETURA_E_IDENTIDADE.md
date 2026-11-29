@@ -25,45 +25,87 @@ Princípio central: **o Redmine é a fonte da verdade**. O BFF não duplica regr
 
 ## 2. Identidade visual (Figma)
 
-### 2.1 Status da extração
+### 2.1 Fonte e status da extração
 
 | Item | Situação |
 |---|---|
-| Arquivo | `PGeNoafQKBypO0grHzUVhS` — "Projeto - Site Info (Copy)", nó `1:4` |
-| MCP do Figma | Ativo e autenticado (conta `nadson.sousa@ufba.br`, plano student, seat **View**) |
-| Acesso ao arquivo | **Bloqueado** — `get_metadata`, `get_variable_defs` e `create_session` retornaram *"you don't have edit access to this file"* em 2026-11-29 |
-| Assets no workspace | Nenhum asset/estilo prévio encontrado no repositório |
-| Resultado | Estrutura de tokens criada com **valores provisórios** em [`design-tokens/infojr.tokens.json`](../design-tokens/infojr.tokens.json) |
+| Arquivo oficial | `6aK1ZSqufdDjCm1wMqhuKn` — "infojr", **Guia de Estilo Web / InfoJr UFBA** (10 pranchas + guias de cores e tipografia) |
+| Extração | **Concluída** em 2026-11-29 via MCP do Figma (`get_variable_defs`, `get_design_context`, `get_screenshot`) |
+| Tokens | [`design-tokens/infojr.tokens.json`](../design-tokens/infojr.tokens.json), cada valor com `figmaRef` (variável ou nó de origem) |
+| Referências visuais | [`docs/design/`](design/) — pranchas 02 (cores), 03 (tipografia), 04 (grid), 05 (espaçamento), 06 (componentes), 08 (responsividade), 09 (acessibilidade) |
+| Arquivo anterior | `PGeNoafQKBypO0grHzUVhS` ("Projeto - Site Info (Copy)") permanece inacessível à conta do MCP; substituído pelo arquivo acima |
 
-**Para desbloquear:** o dono do arquivo deve compartilhá-lo com `nadson.sousa@ufba.br` com permissão de edição (exigência do MCP do Figma), ou o arquivo deve ser duplicado para um time em que a conta tenha seat Full/Dev. Depois, refazer a extração e preencher `figmaRef` de cada token.
+### 2.2 Paleta
 
-### 2.2 Estrutura dos tokens
+O manual define **tema dark como padrão**: preto predomina nas superfícies, branco sustenta a leitura e o verde principal sinaliza ações e pontos de interesse. Secundárias são exclusivamente de apoio e não devem ser usadas para "decorar cada bloco com um tom diferente".
 
-Fonte única: `design-tokens/infojr.tokens.json`. O preset [`design-tokens/tailwind-preset.js`](../design-tokens/tailwind-preset.js) converte os tokens em `theme.extend` do Tailwind, então trocar um valor no JSON propaga para toda a UI sem tocar em componentes.
+| Papel | Hex | Token | Origem |
+|---|---|---|---|
+| Superfície dark (principal) | `#191919` | `surface-background` | Preto — principal |
+| Texto e superfícies de contraste (principal) | `#EFEFEF` | `content-default`, `surface-light` | Branco — principal |
+| Destaque e ações (principal) | `#7CB124` | `brand-primary` | Verde principal — principal |
+| Hover do botão primário | `#BADC41` | `brand-primary-hover` | Verde claro — secundária |
+| Pressionado do botão primário | `#54AE27` | `brand-primary-pressed` | Verde — secundária |
+| Apoio | `#566B09`, `#19720D`, `#A3E362` | `brand-dark`, `brand-deep`, `brand-soft` | Verde escuro / profundo / suave |
+| Texto auxiliar, borda de botão secundário | `#B6B6B6` | `content-muted`, `line-strong` | Cinza claro |
+| Borda de campo | `#656263` | `line-default` | Cinza escuro |
+| Card / campo | `#222222` | `surface-card` | Prancha 06 |
+| Área secundária, hover/desabilitado | `#292929` | `surface-raised` | Prancha 06 |
+| Pressionado secundário, divisor | `#454545` | `surface-pressed`, `line-subtle` | Prancha 06 |
+| **Reservada** | `#F1BC2E` | — (não exposta ao Tailwind) | Exclusiva LugoBots |
 
-| Grupo | Tokens | Classe Tailwind resultante |
+### 2.3 Tipografia
+
+| Estilo | Fonte | Tamanho / entrelinha / peso | Token (`text-*`) |
+|---|---|---|---|
+| Título / destaque | Geologica ExtraBold | 40 / 44 / 800, até −1% de entreletra | `text-display` + `font-display` |
+| Subtítulo / apoio | Poppins Bold | 24 / 32 / 700 | `text-heading` + `font-ui` |
+| Corpo / leitura | Montserrat Medium | 18 / 28 / 500 | `text-body` + `font-sans` |
+| Corpo mínimo | Montserrat Medium | 16 / 24 / 500 | `text-body-sm` |
+| Botão | Poppins SemiBold | 16 / 24 / 600 | `text-button` + `font-ui` |
+| Legenda / informação | Poppins Medium | 14 / 20 / 500 | `text-caption` + `font-ui` |
+| Rótulo curto (caixa alta) | Poppins Medium | 14 / 20 / 500, +1px | `text-label` + `font-ui` |
+
+Geologica é **secundária**: apenas títulos curtos e destaques, nunca blocos de texto. Evitar caixa alta em parágrafos e alternância de fontes sem função.
+
+### 2.4 Espaçamento, grid e responsividade
+
+- **Escala:** 8 (ícone/label), 16 (itens próximos), 24 (texto→ação, padding de card), 32 (interior de painel), 48 (entre módulos), 64 px (entre seções). Tokens `step-1`…`step-8` (o número é o múltiplo de 8 px).
+- **Grid desktop (≥ 1280 px):** 12 colunas de 64 px, gutter 40 px, centralizado, área útil 1208 px (`max-w-container`, `gap-gutter`).
+- **Tablet (768–1279 px):** 8 colunas fluidas, margens 32 px, gutter 24 px.
+- **Mobile (< 768 px):** 4 colunas fluidas, margens 24 px, gutter 16 px.
+- O preset substitui os breakpoints padrão do Tailwind por apenas `md` (768) e `xl` (1280), alinhados aos três formatos do manual.
+
+### 2.5 Componentes base (prancha 06)
+
+| Componente | Especificação |
+|---|---|
+| Botão primário | Altura 48, raio 6, Poppins SemiBold 16, fundo `#7CB124`, texto `#191919` (**nunca branco**: 2,24:1). Hover `#BADC41`, pressionado `#54AE27`, desabilitado fundo `#292929` texto `#B6B6B6` |
+| Botão secundário | Fundo `#191919`, borda 1px `#B6B6B6`, texto `#EFEFEF`. Hover `#292929`, pressionado `#454545`, desabilitado borda `#454545` |
+| Foco (teclado) | Contorno 2px `#EFEFEF` afastado 4px do controle (raio 10) |
+| Campo | Altura 52, padding horizontal 16, raio 6, fundo `#222`, borda 1px `#656263`; label Poppins Medium 16 `#EFEFEF`; ajuda Poppins 14 `#B6B6B6`. Foco: borda 2px `#7CB124`. Erro: borda 2px **tracejada** `#EFEFEF` + mensagem "! Erro: …". Desabilitado: fundo `#191919`, borda `#454545` |
+| Card dark | Fundo `#222`, raio 8, padding 24, intervalo 24; área de destaque `#292929`; eyebrow verde 14px; acento gráfico 52×4 `#7CB124`. Sem acúmulo de sombras, bordas e efeitos |
+| Ícones | Lucide, 24×24, traço 2px, uma família só |
+
+Componentes previstos para o sistema: Botão, Campo, Card de projeto, Card de Kanban, Badge de status (texto + ícone, não só cor), Avatar, Barra de progresso de Sprint, Tabela de alocação, Estado vazio e Estado de erro/offline.
+
+### 2.6 Acessibilidade (prancha 09) e validação
+
+Contrastes recalculados a partir dos tokens (sRGB, luminância relativa) — coincidem com os valores do manual:
+
+| Par | Razão | Resultado |
 |---|---|---|
-| `color.brand` | `primary`, `primary-hover`, `primary-foreground`, `secondary`, `secondary-foreground`, `accent` | `bg-brand-primary`, `text-brand-primary-foreground` |
-| `color.surface` | `background`, `muted`, `card`, `border` | `bg-surface-card`, `border-surface-border` |
-| `color.text` | `default`, `muted`, `inverse` | `text-content-default` |
-| `color.state` | `success`, `warning`, `danger`, `info` | `text-state-danger` |
-| `font.family` | `sans`, `display` | `font-sans`, `font-display` |
-| `font.size` / `font.weight` | escala `xs`→`3xl`, 400–700 | `text-sm`, `font-semibold` |
-| `radius` | `sm`, `md`, `lg`, `full` | `rounded-md` |
-| `shadow` | `card` | `shadow-card` |
+| `#EFEFEF` sobre `#191919` | 15,29:1 | AA |
+| `#191919` sobre `#7CB124` | 6,84:1 | AA |
+| `#B6B6B6` sobre `#191919` | 8,67:1 | AA |
+| `#7CB124` sobre `#222222` (eyebrow em card) | 6,19:1 | AA |
+| `#191919` sobre `#BADC41` / `#54AE27` | 11,22 / 6,25:1 | AA |
+| `#EFEFEF` sobre `#7CB124` | 2,24:1 | **Proibido** (o próprio manual veta) |
+| Borda de campo `#656263` sobre `#222222` | 2,64:1 | **Abaixo de 3:1** (WCAG 1.4.11) |
 
-### 2.3 Checklist de extração (quando o acesso for liberado)
+Regras adotadas: corpo ≥ 16 px, alvos de toque 48×48, foco visível em todos os controles, erros e confirmações com texto + marcador (nunca só cor), labels sempre visíveis.
 
-1. `get_variable_defs` no nó `1:4` → variáveis/estilos de cor e tipografia.
-2. `get_design_context` nos frames de header, botões, cards e formulários → bordas, sombras, espaçamentos e componentes base.
-3. `get_screenshot` dos mesmos frames → referência visual em `docs/design/`.
-4. Atualizar o JSON, preencher `figmaRef`, mudar `$meta.status` para `extraido`.
-5. Revalidar contraste WCAG AA (≥ 4.5:1 para texto normal). Valores provisórios atuais: texto/fundo 17.85, texto muted/fundo 7.58, primário 6.70, estados ≥ 5.02.
-6. Atualizar o ADR-003 com o resultado.
-
-### 2.4 Componentes base previstos
-
-Botão (primário, secundário, ghost, perigo), Badge de status (mapeado aos status do workflow), Card de projeto, Card de Kanban, Avatar de membro, Barra de progresso de Sprint, Tabela de alocação, Estado vazio e Estado de erro/offline.
+**Observação para a DTEC:** a borda de campo do manual fica abaixo do contraste recomendado para limites de componentes. O campo continua identificável pelo label visível e pelo fundo `#222`, mas recomenda-se validar com a área de marketing o uso de `line-strong` (`#B6B6B6`, 7,85:1) nos campos do sistema interno.
 
 ## 3. Auditoria da API REST do Redmine
 
@@ -176,5 +218,6 @@ A regra "somente PM conclui" é imposta **no workflow do Redmine**, não no fron
 ## 5. Próximos passos
 
 - Etapa 1: `docker-compose.yml` (Redmine + PostgreSQL), `docs/SETUP_REDMINE.md`, ADR-004 e ADR-005, validação dos itens marcados *validar na Etapa 1*.
-- Desbloquear o acesso ao Figma e concluir a issue #3.
+- Etapa 2: carregar Montserrat, Poppins e Geologica via `next/font/google` e aplicar o preset de `design-tokens/` no `tailwind.config`.
+- Decidir com marketing a cor de borda dos campos (seção 2.6).
 - Sincronizar o backlog com o GitLab assim que houver token (ver [`GITLAB_ISSUES_BACKLOG.md`](GITLAB_ISSUES_BACKLOG.md)).

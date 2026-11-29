@@ -6,7 +6,7 @@ Registro das decisões arquiteturais do Sistema de Coordenação de Projetos da 
 |---|---|---|---|
 | [ADR-001](ADR-001-arquitetura-headless-redmine.md) | Arquitetura Headless Redmine | Aceito | 0 |
 | [ADR-002](ADR-002-camada-bff-e-impersonation.md) | Camada BFF em TypeScript e impersonation via `X-Redmine-Switch-User` | Aceito | 0 |
-| [ADR-003](ADR-003-design-system-identidade-infojr.md) | Design system com tokens da identidade InfoJr no Tailwind CSS | Aceito (tokens pendentes do Figma) | 0 |
+| [ADR-003](ADR-003-design-system-identidade-infojr.md) | Design system com tokens da identidade InfoJr no Tailwind CSS | Aceito (tokens extraídos do Figma) | 0 |
 
 ## Formato
 
