@@ -1,0 +1,69 @@
+{
+  "$meta": {
+    "source": "https://www.figma.com/design/PGeNoafQKBypO0grHzUVhS/Projeto---Site-Info--Copy-?node-id=1-4",
+    "figmaFileKey": "PGeNoafQKBypO0grHzUVhS",
+    "figmaNode": "1:4",
+    "status": "provisorio",
+    "note": "Extração bloqueada em 2026-11-29: o arquivo Figma não está compartilhado com a conta autenticada no MCP (seat View). Todos os valores abaixo são PROVISÓRIOS e neutros, apenas para manter a estrutura do Tailwind estável. Substituir pelos valores exatos do Figma e preencher 'figmaRef' de cada token (ver docs/ARQUITETURA_E_IDENTIDADE.md, seção 2)."
+  },
+  "color": {
+    "brand": {
+      "primary": { "value": "#1D4ED8", "figmaRef": null },
+      "primary-hover": { "value": "#1E40AF", "figmaRef": null },
+      "primary-foreground": { "value": "#FFFFFF", "figmaRef": null },
+      "secondary": { "value": "#0F172A", "figmaRef": null },
+      "secondary-foreground": { "value": "#FFFFFF", "figmaRef": null },
+      "accent": { "value": "#F59E0B", "figmaRef": null }
+    },
+    "surface": {
+      "background": { "value": "#FFFFFF", "figmaRef": null },
+      "muted": { "value": "#F1F5F9", "figmaRef": null },
+      "card": { "value": "#FFFFFF", "figmaRef": null },
+      "border": { "value": "#E2E8F0", "figmaRef": null }
+    },
+    "text": {
+      "default": { "value": "#0F172A", "figmaRef": null },
+      "muted": { "value": "#475569", "figmaRef": null },
+      "inverse": { "value": "#FFFFFF", "figmaRef": null }
+    },
+    "state": {
+      "success": { "value": "#15803D", "figmaRef": null },
+      "warning": { "value": "#B45309", "figmaRef": null },
+      "danger": { "value": "#B91C1C", "figmaRef": null },
+      "info": { "value": "#0369A1", "figmaRef": null }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": { "value": ["Inter", "system-ui", "sans-serif"], "figmaRef": null },
+      "display": { "value": ["Inter", "system-ui", "sans-serif"], "figmaRef": null }
+    },
+    "size": {
+      "xs": { "value": "0.75rem", "lineHeight": "1rem" },
+      "sm": { "value": "0.875rem", "lineHeight": "1.25rem" },
+      "base": { "value": "1rem", "lineHeight": "1.5rem" },
+      "lg": { "value": "1.125rem", "lineHeight": "1.75rem" },
+      "xl": { "value": "1.25rem", "lineHeight": "1.75rem" },
+      "2xl": { "value": "1.5rem", "lineHeight": "2rem" },
+      "3xl": { "value": "1.875rem", "lineHeight": "2.25rem" }
+    },
+    "weight": {
+      "regular": { "value": 400 },
+      "medium": { "value": 500 },
+      "semibold": { "value": 600 },
+      "bold": { "value": 700 }
+    }
+  },
+  "radius": {
+    "sm": { "value": "0.25rem", "figmaRef": null },
+    "md": { "value": "0.5rem", "figmaRef": null },
+    "lg": { "value": "0.75rem", "figmaRef": null },
+    "full": { "value": "9999px" }
+  },
+  "spacing": {
+    "base": { "value": "0.25rem", "note": "escala de 4px; confirmar grid no Figma" }
+  },
+  "shadow": {
+    "card": { "value": "0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.08)", "figmaRef": null }
+  }
+}
