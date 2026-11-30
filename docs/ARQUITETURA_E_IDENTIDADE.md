@@ -238,6 +238,6 @@ A regra "somente PM conclui" é imposta **no workflow do Redmine**, não no fron
 
 ## 5. Próximos passos
 
-- Etapa 3: Dashboard de portfólio, Kanban da Sprint e Painel de Alocação sobre o cliente do BFF (ADR-006), com estado de fallback quando o Redmine estiver fora do ar.
-- Autenticação da interface (sessão → login do Redmine, ADR-002), pré-requisito para as ações em nome do usuário.
+- Etapa 4: webhook do GitLab (Merge Request → status do card) e notificações no Discord.
+- Autenticação real da interface (issue #19), substituindo a sessão de desenvolvimento do ADR-007; pré-requisito para uso por outras pessoas.
 - Logotipo com letras escuras, para o cabeçalho acompanhar o tema claro.

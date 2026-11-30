@@ -10,7 +10,8 @@ Registro das decisões arquiteturais do Sistema de Coordenação de Projetos da 
 | [ADR-004](ADR-004-infraestrutura-docker-postgresql.md) | Infraestrutura local com Docker Compose, PostgreSQL e proxy nginx | Aceito | 1 |
 | [ADR-005](ADR-005-modelagem-workflow-e-custom-fields-redmine.md) | Modelagem do workflow, papéis e campos personalizados no Redmine | Aceito | 1 |
 | [ADR-006](ADR-006-tipagem-e-tratamento-erros-api-redmine.md) | Tipagem e tratamento de erros da API do Redmine no BFF | Aceito | 2 |
-| ADR-007 e ADR-008 | Reservados para as Etapas 3 e 4 (estado do Kanban, webhooks) | — | 3–4 |
+| [ADR-007](ADR-007-gerenciamento-estado-e-fallback-kanban.md) | Gerenciamento de estado, sessão de desenvolvimento e fallback nas telas da coordenação | Aceito | 3 |
+| ADR-008 | Reservado para a Etapa 4 (webhooks GitLab e Discord) | — | 4 |
 | [ADR-009](ADR-009-tema-claro-derivado.md) | Tema claro opcional derivado da paleta InfoJr | Aceito (validado pelo marketing) | 1 |
 
 ## Formato

@@ -13,7 +13,8 @@ Interface de coordenação de projetos da Diretoria de Projetos (DPROJ) da InfoJ
 | 0 — Descoberta e governança | Concluída ([log](docs/logs/ETAPA_0_LOG.md)) |
 | 1 — Infraestrutura e core Redmine | Concluída ([log](docs/logs/ETAPA_1_LOG.md)) |
 | 2 — Frontend e BFF | Concluída ([log](docs/logs/ETAPA_2_LOG.md)) |
-| 3 e 4 | Planejadas ([issues](https://github.com/NadsonSantana/dproj/issues), [backlog](docs/ISSUES_BACKLOG.md)) |
+| 3 — MVP da coordenação | Concluída ([log](docs/logs/ETAPA_3_LOG.md)) |
+| 4 — Integrações | Planejada ([issues](https://github.com/NadsonSantana/dproj/issues), [backlog](docs/ISSUES_BACKLOG.md)) |
 
 ## Subir o Redmine local
 
@@ -21,6 +22,7 @@ Interface de coordenação de projetos da Diretoria de Projetos (DPROJ) da InfoJ
 cp .env.example .env    # troque as senhas e o REDMINE_SECRET_KEY_BASE
 docker compose up -d --wait
 docker compose exec -e SEED_DEMO=1 redmine bundle exec rails runner /dproj-setup/dproj_setup.rb
+docker compose exec redmine bundle exec rails runner /dproj-setup/demo_data.rb   # opcional: dados do MVP
 python3 scripts/redmine/validate_api.py
 ```
 
@@ -43,7 +45,17 @@ npm run dev               # http://localhost:3001
 | `npm run test:integration` | Testes do cliente contra o Redmine local (cria tarefas no `demo-dproj`) |
 | `npm run build` | Build de produção |
 
+| Tela | Rota |
+|---|---|
+| Portfólio: saúde dos projetos na Sprint atual | `/` |
+| Kanban da Sprint, com arrastar e soltar | `/kanban` |
+| Alocação DPROJ + DTEC | `/alocacao` |
+| Entrar como (login de desenvolvimento) | `/entrar` |
+| Vitrine dos componentes base | `/design-system` |
+
 `GET /api/health` informa se o BFF alcança o Redmine.
+
+> **Login de desenvolvimento:** enquanto a autenticação real não existe (issue #19), `DPROJ_DEV_LOGIN=1` no `.env` permite escolher em nome de qual usuário do Redmine agir. Use só na máquina local; sem a variável, as telas pedem login e nenhuma ação é aceita.
 
 ## Design tokens
 
@@ -64,8 +76,8 @@ npm run tokens:check   # valida contraste WCAG nos dois temas
 ```
 design-tokens/        tokens InfoJr, temas (theme.css), preset Tailwind, verificador de contraste, logo original
 src/app/              páginas e Route Handlers do BFF (Next.js App Router)
-src/components/       cabeçalho, seletor de tema e componentes base (Botão, Campo, Card)
-src/services/         cliente tipado do Redmine, erros de domínio e metadados em cache
+src/components/       cabeçalho, Kanban, seletor de tema e componentes base
+src/services/         cliente tipado do Redmine, regras da coordenação, sessão e proteções do BFF
 public/brand/         logotipo otimizado para a web
 docs/                 arquitetura, setup, ADRs, backlog, referências visuais e logs de execução
 infra/nginx/          proxy do Redmine com CORS restrito

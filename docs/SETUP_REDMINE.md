@@ -19,7 +19,7 @@ docker compose up -d --wait
 | Serviço | Imagem | Exposição |
 |---|---|---|
 | `db` | `postgres:17` | só na rede interna `backend`; volume `pgdata` |
-| `redmine` | `redmine:6.1` (6.1.6) | só na rede interna; volume `redmine_files` |
+| `redmine` | `redmine:6.1` (6.1.6), Puma com 2 processos (`REDMINE_WEB_CONCURRENCY`) | só na rede interna; volume `redmine_files` |
 | `proxy` | `nginx:1.27-alpine` | `127.0.0.1:${REDMINE_HTTP_PORT}` (padrão 8080) |
 
 A ordem de inicialização é garantida por healthchecks: `db` (`pg_isready`) → `redmine` (HTTP `/login`) → `proxy`. Nenhuma porta fica exposta fora de `127.0.0.1`.
@@ -37,6 +37,12 @@ docker compose exec -e SEED_DEMO=1 redmine bundle exec rails runner /dproj-setup
 ```
 
 O script é idempotente: rodá-lo de novo sincroniza permissões, transições e campos com o que está versionado, sem duplicar registros.
+
+Para o MVP da coordenação (Etapa 3), há também dados de demonstração mais completos: dois projetos de clientes (Clínica Vida e Atlética Computação), Sprints em dia e atrasada, bugs, tarefas em QA e membros em mais de um projeto. Requer o comando anterior com `SEED_DEMO=1`:
+
+```bash
+docker compose exec redmine bundle exec rails runner /dproj-setup/demo_data.rb
+```
 
 Por fim, obtenha a chave de API do admin para o BFF e grave em `REDMINE_API_KEY` no `.env` (nunca no repositório):
 

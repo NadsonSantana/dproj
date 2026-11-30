@@ -50,3 +50,9 @@ O Redmine é o motor headless do sistema (ADR-001). A equipe precisa de um ambie
 - O CORS do proxy aceita uma única origem; múltiplas origens exigirão mudar o `map` do nginx.
 - `pg_dump` manual por enquanto; política de backup e o ambiente de produção (TLS, domínio) ficam para uma decisão futura.
 - O script de setup usa modelos internos do Redmine (`IssueStatus`, `WorkflowTransition`...); upgrades de versão *major* exigem revalidar o script.
+
+## Atualização — 2026-11-30: processos do Puma
+
+Na Etapa 3 medimos que o `rails server` da imagem oficial sobe o Puma com um único processo: 9 leituras simultâneas levavam 1,4 s, contra 0,15 s de uma isolada, e as telas da coordenação fazem várias leituras em paralelo. O serviço `redmine` passou a definir `WEB_CONCURRENCY` (padrão 2, ajustável por `REDMINE_WEB_CONCURRENCY` no `.env`), que o Puma lê do ambiente e usa para subir em modo cluster.
+
+Não foi usado um `config/puma.rb` montado no container: o entrypoint da imagem faz `chown` dos arquivos de `config/`, o que falha em montagem somente-leitura e alteraria o dono do arquivo no host em montagem com escrita.
