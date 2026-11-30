@@ -208,8 +208,9 @@
       "acceptance": [
         "`npm run build` sem erros",
         "`tsc --noEmit` sem erros com `strict: true`",
-        "`tailwind.config` consome o preset de tokens InfoJr"
-      ]
+        "Tailwind consome o preset de tokens InfoJr (no Tailwind 4, via `@config` em `src/app/globals.css`)"
+      ],
+      "state": "closed"
     },
     {
       "ref": 9,
@@ -226,7 +227,8 @@
         "API Key nunca exposta ao navegador (somente variáveis server-side)",
         "Erros 401/403/404/422 mapeados para tipos de erro de domínio",
         "Transição de status validada via `include=allowed_statuses` antes do PUT"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 10,
@@ -240,7 +242,8 @@
       "description": "Registrar ADR-006 sobre a estratégia de tipagem e tratamento de erros do cliente Redmine.",
       "acceptance": [
         "ADR no formato padrão e indexado"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 11,
@@ -372,7 +375,8 @@
         "ADR-009 registrado e indexado",
         "Seletor de tema na interface com escolha persistida por usuário (Etapa 2)",
         "Aprovação do marketing registrada na issue"
-      ]
+      ],
+      "state": "closed"
     }
   ]
 }

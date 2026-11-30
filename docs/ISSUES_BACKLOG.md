@@ -39,9 +39,9 @@ As referências `#N` dos commits correspondem à coluna **Ref**, que é o númer
 | #5 | [Etapa 1] docker-compose com Redmine oficial e PostgreSQL | `Infra`, `DTEC`, `Etapa 1` | Concluída |
 | #6 | [Etapa 1] Guia de configuração do Redmine (papéis, workflow e custom fields) | `Docs`, `DPROJ`, `Etapa 1` | Concluída |
 | #7 | [Etapa 1] ADR-004 e ADR-005 (infraestrutura e modelagem de workflow) | `Docs`, `Infra`, `Etapa 1` | Concluída |
-| #8 | [Etapa 2] Inicializar Next.js (App Router) + TypeScript + Tailwind com tokens InfoJr | `Frontend`, `DTEC`, `Etapa 2` | Aberta |
-| #9 | [Etapa 2] Cliente HTTP tipado do Redmine no BFF | `BFF`, `DTEC`, `Etapa 2` | Aberta |
-| #10 | [Etapa 2] ADR-006 tipagem e tratamento de erros da API Redmine | `Docs`, `BFF`, `Etapa 2` | Aberta |
+| #8 | [Etapa 2] Inicializar Next.js (App Router) + TypeScript + Tailwind com tokens InfoJr | `Frontend`, `DTEC`, `Etapa 2` | Concluída |
+| #9 | [Etapa 2] Cliente HTTP tipado do Redmine no BFF | `BFF`, `DTEC`, `Etapa 2` | Concluída |
+| #10 | [Etapa 2] ADR-006 tipagem e tratamento de erros da API Redmine | `Docs`, `BFF`, `Etapa 2` | Concluída |
 | #11 | [Etapa 3] Dashboard da Coordenação (visão portfólio) | `Frontend`, `BFF`, `DPROJ`, `Etapa 3` | Aberta |
 | #12 | [Etapa 3] Board Kanban da Sprint com drag-and-drop | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Aberta |
 | #13 | [Etapa 3] Painel de Alocação DPROJ + DTEC | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Aberta |
@@ -49,7 +49,7 @@ As referências `#N` dos commits correspondem à coluna **Ref**, que é o númer
 | #15 | [Etapa 4] Webhook GitLab -> BFF -> Redmine | `BFF`, `DTEC`, `Etapa 4` | Aberta |
 | #16 | [Etapa 4] Notificações Discord (QA e reprovação) | `BFF`, `DPROJ`, `Etapa 4` | Aberta |
 | #17 | [Etapa 4] ADR-008 integrações e README final | `Docs`, `Etapa 4` | Aberta |
-| #18 | [Etapa 2] Tema claro opcional derivado da paleta InfoJr | `Frontend`, `Docs`, `Etapa 2` | Aberta |
+| #18 | [Etapa 2] Tema claro opcional derivado da paleta InfoJr | `Frontend`, `Docs`, `Etapa 2` | Concluída |
 
 ## Etapa 0 - Descoberta e Governança
 
@@ -149,9 +149,9 @@ Inicializar o projeto Next.js com App Router, TypeScript estrito e Tailwind CSS 
 
 ### Critérios de aceite
 
-- [ ] `npm run build` sem erros
-- [ ] `tsc --noEmit` sem erros com `strict: true`
-- [ ] `tailwind.config` consome o preset de tokens InfoJr
+- [x] `npm run build` sem erros
+- [x] `tsc --noEmit` sem erros com `strict: true`
+- [x] Tailwind consome o preset de tokens InfoJr (no Tailwind 4, via `@config` em `src/app/globals.css`)
 
 ### #9 — [Etapa 2] Cliente HTTP tipado do Redmine no BFF
 
@@ -161,10 +161,10 @@ Implementar `src/services/redmineClient.ts` com autenticação por API Key, repa
 
 ### Critérios de aceite
 
-- [ ] Nenhum `any` (regra de lint ativa)
-- [ ] API Key nunca exposta ao navegador (somente variáveis server-side)
-- [ ] Erros 401/403/404/422 mapeados para tipos de erro de domínio
-- [ ] Transição de status validada via `include=allowed_statuses` antes do PUT
+- [x] Nenhum `any` (regra de lint ativa)
+- [x] API Key nunca exposta ao navegador (somente variáveis server-side)
+- [x] Erros 401/403/404/422 mapeados para tipos de erro de domínio
+- [x] Transição de status validada via `include=allowed_statuses` antes do PUT
 
 ### #10 — [Etapa 2] ADR-006 tipagem e tratamento de erros da API Redmine
 
@@ -174,7 +174,7 @@ Registrar ADR-006 sobre a estratégia de tipagem e tratamento de erros do client
 
 ### Critérios de aceite
 
-- [ ] ADR no formato padrão e indexado
+- [x] ADR no formato padrão e indexado
 
 ## Etapa 3 - MVP da Coordenação
 
@@ -272,8 +272,8 @@ O manual da InfoJr é dark-first e não define tema claro. Derivar um tema claro
 
 ### Critérios de aceite
 
-- [ ] Tokens com valor `light` e `theme.css` gerado por `design-tokens/build-css.js`
-- [ ] `node design-tokens/check-contrast.js` sem falhas nos dois temas
-- [ ] ADR-009 registrado e indexado
-- [ ] Seletor de tema na interface com escolha persistida por usuário (Etapa 2)
-- [ ] Aprovação do marketing registrada na issue
+- [x] Tokens com valor `light` e `theme.css` gerado por `design-tokens/build-css.js`
+- [x] `node design-tokens/check-contrast.js` sem falhas nos dois temas
+- [x] ADR-009 registrado e indexado
+- [x] Seletor de tema na interface com escolha persistida por usuário (Etapa 2)
+- [x] Aprovação do marketing registrada na issue
