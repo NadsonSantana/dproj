@@ -42,14 +42,15 @@ As referências `#N` dos commits correspondem à coluna **Ref**, que é o númer
 | #8 | [Etapa 2] Inicializar Next.js (App Router) + TypeScript + Tailwind com tokens InfoJr | `Frontend`, `DTEC`, `Etapa 2` | Concluída |
 | #9 | [Etapa 2] Cliente HTTP tipado do Redmine no BFF | `BFF`, `DTEC`, `Etapa 2` | Concluída |
 | #10 | [Etapa 2] ADR-006 tipagem e tratamento de erros da API Redmine | `Docs`, `BFF`, `Etapa 2` | Concluída |
-| #11 | [Etapa 3] Dashboard da Coordenação (visão portfólio) | `Frontend`, `BFF`, `DPROJ`, `Etapa 3` | Aberta |
-| #12 | [Etapa 3] Board Kanban da Sprint com drag-and-drop | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Aberta |
-| #13 | [Etapa 3] Painel de Alocação DPROJ + DTEC | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Aberta |
-| #14 | [Etapa 3] ADR-007 gerenciamento de estado e fallback do Kanban + testes do BFF | `Docs`, `BFF`, `Etapa 3` | Aberta |
+| #11 | [Etapa 3] Dashboard da Coordenação (visão portfólio) | `Frontend`, `BFF`, `DPROJ`, `Etapa 3` | Concluída |
+| #12 | [Etapa 3] Board Kanban da Sprint com drag-and-drop | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Concluída |
+| #13 | [Etapa 3] Painel de Alocação DPROJ + DTEC | `Frontend`, `BFF`, `DPROJ`, `DTEC`, `Etapa 3` | Concluída |
+| #14 | [Etapa 3] ADR-007 gerenciamento de estado e fallback do Kanban + testes do BFF | `Docs`, `BFF`, `Etapa 3` | Concluída |
 | #15 | [Etapa 4] Webhook GitLab -> BFF -> Redmine | `BFF`, `DTEC`, `Etapa 4` | Aberta |
 | #16 | [Etapa 4] Notificações Discord (QA e reprovação) | `BFF`, `DPROJ`, `Etapa 4` | Aberta |
 | #17 | [Etapa 4] ADR-008 integrações e README final | `Docs`, `Etapa 4` | Aberta |
 | #18 | [Etapa 2] Tema claro opcional derivado da paleta InfoJr | `Frontend`, `Docs`, `Etapa 2` | Concluída |
+| #19 | Autenticação real da interface (substituir login de desenvolvimento) | `BFF`, `Frontend`, `Infra` | Aberta |
 
 ## Etapa 0 - Descoberta e Governança
 
@@ -186,9 +187,9 @@ Cards de saúde dos projetos ativos: progresso da Sprint, tarefas em QA, bugs ab
 
 ### Critérios de aceite
 
-- [ ] Dados agregados pelo BFF em uma única rota
-- [ ] Estado de fallback explícito na UI quando o Redmine não responde
-- [ ] Visual segue os tokens InfoJr
+- [x] Dados agregados pelo BFF em uma única rota
+- [x] Estado de fallback explícito na UI quando o Redmine não responde
+- [x] Visual segue os tokens InfoJr
 
 ### #12 — [Etapa 3] Board Kanban da Sprint com drag-and-drop
 
@@ -198,9 +199,9 @@ Quadro filtrado por Projeto e Sprint (Version) exibindo Stack, Story Points, res
 
 ### Critérios de aceite
 
-- [ ] Colunas derivadas dos status do workflow DPROJ
-- [ ] Movimento inválido é revertido com mensagem clara (bloqueio de workflow)
-- [ ] Atualização otimista com rollback
+- [x] Colunas derivadas dos status do workflow DPROJ
+- [x] Movimento inválido é revertido com mensagem clara (bloqueio de workflow)
+- [x] Atualização otimista com rollback
 
 ### #13 — [Etapa 3] Painel de Alocação DPROJ + DTEC
 
@@ -210,8 +211,8 @@ Visão por membro com projetos e Story Points ativos na Sprint para apoiar a reu
 
 ### Critérios de aceite
 
-- [ ] Soma de Story Points por membro e por projeto
-- [ ] Filtro por Sprint
+- [x] Soma de Story Points por membro e por projeto
+- [x] Filtro por Sprint
 
 ### #14 — [Etapa 3] ADR-007 gerenciamento de estado e fallback do Kanban + testes do BFF
 
@@ -221,9 +222,9 @@ Registrar ADR-007 e adicionar testes unitários do cliente BFF.
 
 ### Critérios de aceite
 
-- [ ] ADR no formato padrão e indexado
-- [ ] Testes unitários do cliente BFF passando no CI local
-- [ ] `npm run build` sem erros
+- [x] ADR no formato padrão e indexado
+- [x] Testes unitários do cliente BFF passando no CI local
+- [x] `npm run build` sem erros
 
 ## Etapa 4 - Integrações GitLab e Discord
 
@@ -277,3 +278,19 @@ O manual da InfoJr é dark-first e não define tema claro. Derivar um tema claro
 - [x] ADR-009 registrado e indexado
 - [x] Seletor de tema na interface com escolha persistida por usuário (Etapa 2)
 - [x] Aprovação do marketing registrada na issue
+
+## Antes da produção
+
+### #19 — Autenticação real da interface (substituir login de desenvolvimento)
+
+**Labels:** `BFF`, `Frontend`, `Infra`
+
+Hoje a sessão da interface é um login de desenvolvimento (DPROJ_DEV_LOGIN=1, ADR-007): a pessoa escolhe em nome de qual usuário do Redmine agir. Antes de qualquer uso por outras pessoas, implementar autenticação real e mapear a identidade autenticada para o login do Redmine usado no X-Redmine-Switch-User (ADR-002). Opções a avaliar em ADR: login com as credenciais do próprio Redmine, Google Workspace da InfoJr ou SSO do GitLab.
+
+### Critérios de aceite
+
+- [ ] ADR com a escolha do provedor de identidade
+- [ ] Sessão assinada/criptografada, httpOnly, com expiração e logout
+- [ ] Login do Redmine derivado da identidade autenticada, nunca escolhido pelo usuário
+- [ ] DPROJ_DEV_LOGIN removido ou bloqueado em NODE_ENV=production
+- [ ] Testes do mapeamento identidade → login do Redmine

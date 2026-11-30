@@ -71,6 +71,9 @@
     },
     {
       "title": "Etapa 4 - Integrações GitLab e Discord"
+    },
+    {
+      "title": "Antes da produção"
     }
   ],
   "issues": [
@@ -260,7 +263,8 @@
         "Dados agregados pelo BFF em uma única rota",
         "Estado de fallback explícito na UI quando o Redmine não responde",
         "Visual segue os tokens InfoJr"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 12,
@@ -278,7 +282,8 @@
         "Colunas derivadas dos status do workflow DPROJ",
         "Movimento inválido é revertido com mensagem clara (bloqueio de workflow)",
         "Atualização otimista com rollback"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 13,
@@ -295,7 +300,8 @@
       "acceptance": [
         "Soma de Story Points por membro e por projeto",
         "Filtro por Sprint"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 14,
@@ -311,7 +317,8 @@
         "ADR no formato padrão e indexado",
         "Testes unitários do cliente BFF passando no CI local",
         "`npm run build` sem erros"
-      ]
+      ],
+      "state": "closed"
     },
     {
       "ref": 15,
@@ -377,6 +384,24 @@
         "Aprovação do marketing registrada na issue"
       ],
       "state": "closed"
+    },
+    {
+      "ref": 19,
+      "title": "Autenticação real da interface (substituir login de desenvolvimento)",
+      "milestone": "Antes da produção",
+      "labels": [
+        "BFF",
+        "Frontend",
+        "Infra"
+      ],
+      "description": "Hoje a sessão da interface é um login de desenvolvimento (DPROJ_DEV_LOGIN=1, ADR-007): a pessoa escolhe em nome de qual usuário do Redmine agir. Antes de qualquer uso por outras pessoas, implementar autenticação real e mapear a identidade autenticada para o login do Redmine usado no X-Redmine-Switch-User (ADR-002). Opções a avaliar em ADR: login com as credenciais do próprio Redmine, Google Workspace da InfoJr ou SSO do GitLab.",
+      "acceptance": [
+        "ADR com a escolha do provedor de identidade",
+        "Sessão assinada/criptografada, httpOnly, com expiração e logout",
+        "Login do Redmine derivado da identidade autenticada, nunca escolhido pelo usuário",
+        "DPROJ_DEV_LOGIN removido ou bloqueado em NODE_ENV=production",
+        "Testes do mapeamento identidade → login do Redmine"
+      ]
     }
   ]
 }
