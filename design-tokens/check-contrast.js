@@ -32,6 +32,7 @@ const PAIRS = [
   ["text.on-primary", "brand.primary-pressed", 4.5, "botão primário pressionado"],
   ["text.default", "surface.pressed", 4.5, "botão secundário pressionado"],
   ["text.on-inverse", "surface.inverse", 4.5, "bloco de contraste"],
+  ["text.on-header", "surface.header", 4.5, "cabeçalho"],
   ["state.success", "surface.card", 4.5, "mensagem de confirmação"],
   ["state.error", "surface.card", 4.5, "mensagem de erro"],
   ["border.focus-ring", "surface.background", 3, "anel de foco"],

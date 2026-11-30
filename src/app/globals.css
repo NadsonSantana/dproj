@@ -1,0 +1,21 @@
+@import "tailwindcss";
+/* Variáveis de cor dos temas escuro (padrão) e claro, geradas de design-tokens/infojr.tokens.json */
+@import "../../design-tokens/theme.css";
+/* Cores, fontes, escala tipográfica, espaçamentos, raios e breakpoints da InfoJr */
+@config "../../design-tokens/tailwind-preset.js";
+
+@layer base {
+  html {
+    background-color: rgb(var(--infojr-surface-background));
+  }
+
+  body {
+    @apply bg-surface-background text-content-default font-sans text-body-sm antialiased;
+  }
+
+  /* Foco de teclado do manual: contorno de 2px afastado 4px do controle (prancha 06/09) */
+  :focus-visible {
+    outline: 2px solid rgb(var(--infojr-border-focus-ring));
+    outline-offset: 4px;
+  }
+}

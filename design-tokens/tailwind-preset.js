@@ -36,7 +36,11 @@ module.exports = {
     },
     extend: {
       colors,
-      fontFamily: values(tokens.font.family),
+      // A variável vem do next/font no layout (--font-infojr-sans, -ui, -display); o nome
+      // da família segue como fallback para quem usar o preset sem o next/font.
+      fontFamily: Object.fromEntries(
+        Object.entries(values(tokens.font.family)).map(([name, stack]) => [name, [`var(--font-infojr-${name})`, ...stack]]),
+      ),
       fontSize: Object.fromEntries(
         Object.entries(tokens.font.textStyle).map(([name, t]) => [
           name,

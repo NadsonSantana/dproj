@@ -76,6 +76,12 @@
         "figmaRef": "Branco (1:989)",
         "usage": "bloco de contraste pontual (invertido em relação ao fundo)",
         "light": "#191919"
+      },
+      "header": {
+        "value": "#191919",
+        "figmaRef": "InfoJr/Cores/Principais/Preto",
+        "usage": "faixa do cabeçalho com o logotipo de letras brancas; escura nos dois temas",
+        "light": "#191919"
       }
     },
     "border": {
@@ -144,6 +150,12 @@
         "value": "#191919",
         "figmaRef": "1:989",
         "usage": "texto sobre surface-inverse",
+        "light": "#EFEFEF"
+      },
+      "on-header": {
+        "value": "#EFEFEF",
+        "figmaRef": "Branco (1:989)",
+        "usage": "texto e ícones sobre surface-header",
         "light": "#EFEFEF"
       }
     },

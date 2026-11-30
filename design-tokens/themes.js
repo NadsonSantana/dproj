@@ -3,7 +3,8 @@
 const tokens = require("./infojr.tokens.json");
 
 const THEMES = ["dark", "light"];
-const { reserved, ...colorGroups } = tokens.color;
+// "reserved" guarda cores que não podem ir para a interface (ex.: amarelo exclusivo da LugoBots).
+const colorGroups = Object.fromEntries(Object.entries(tokens.color).filter(([group]) => group !== "reserved"));
 
 const cssVar = (group, name) => `--infojr-${group}-${name}`;
 

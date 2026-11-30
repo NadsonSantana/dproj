@@ -16,6 +16,7 @@
   --infojr-surface-raised: 41 41 41; /* #292929 */
   --infojr-surface-pressed: 69 69 69; /* #454545 */
   --infojr-surface-inverse: 239 239 239; /* #EFEFEF */
+  --infojr-surface-header: 25 25 25; /* #191919 */
   --infojr-border-default: 101 98 99; /* #656263 */
   --infojr-border-strong: 182 182 182; /* #B6B6B6 */
   --infojr-border-subtle: 69 69 69; /* #454545 */
@@ -27,6 +28,7 @@
   --infojr-text-accent: 124 177 36; /* #7CB124 */
   --infojr-text-on-primary: 25 25 25; /* #191919 */
   --infojr-text-on-inverse: 25 25 25; /* #191919 */
+  --infojr-text-on-header: 239 239 239; /* #EFEFEF */
   --infojr-state-success: 124 177 36; /* #7CB124 */
   --infojr-state-error: 239 239 239; /* #EFEFEF */
 }
@@ -45,6 +47,7 @@
   --infojr-surface-raised: 228 228 228; /* #E4E4E4 */
   --infojr-surface-pressed: 214 214 214; /* #D6D6D6 */
   --infojr-surface-inverse: 25 25 25; /* #191919 */
+  --infojr-surface-header: 25 25 25; /* #191919 */
   --infojr-border-default: 101 98 99; /* #656263 */
   --infojr-border-strong: 25 25 25; /* #191919 */
   --infojr-border-subtle: 214 214 214; /* #D6D6D6 */
@@ -56,6 +59,7 @@
   --infojr-text-accent: 25 114 13; /* #19720D */
   --infojr-text-on-primary: 25 25 25; /* #191919 */
   --infojr-text-on-inverse: 239 239 239; /* #EFEFEF */
+  --infojr-text-on-header: 239 239 239; /* #EFEFEF */
   --infojr-state-success: 25 114 13; /* #19720D */
   --infojr-state-error: 25 25 25; /* #191919 */
 }
