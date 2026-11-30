@@ -12,7 +12,8 @@ Interface de coordenação de projetos da Diretoria de Projetos (DPROJ) da InfoJ
 |---|---|
 | 0 — Descoberta e governança | Concluída ([log](docs/logs/ETAPA_0_LOG.md)) |
 | 1 — Infraestrutura e core Redmine | Concluída ([log](docs/logs/ETAPA_1_LOG.md)) |
-| 2 a 4 | Planejadas ([issues](https://github.com/NadsonSantana/dproj/issues), [backlog](docs/ISSUES_BACKLOG.md)) |
+| 2 — Frontend e BFF | Concluída ([log](docs/logs/ETAPA_2_LOG.md)) |
+| 3 e 4 | Planejadas ([issues](https://github.com/NadsonSantana/dproj/issues), [backlog](docs/ISSUES_BACKLOG.md)) |
 
 ## Subir o Redmine local
 
@@ -25,11 +26,30 @@ python3 scripts/redmine/validate_api.py
 
 Redmine em `http://localhost:8080`. Passo a passo completo em [SETUP_REDMINE.md](docs/SETUP_REDMINE.md).
 
+## Rodar a aplicação
+
+Requer Node.js 24 e o Redmine local no ar (seção anterior), com `REDMINE_URL` e `REDMINE_API_KEY` no `.env`.
+
+```bash
+npm install
+npm run dev               # http://localhost:3001
+```
+
+| Comando | O que faz |
+|---|---|
+| `npm run lint` | ESLint (inclui proibição de `any`) |
+| `npm run typecheck` | Gera os tipos de rota do Next e roda `tsc --noEmit` |
+| `npm test` | Testes unitários |
+| `npm run test:integration` | Testes do cliente contra o Redmine local (cria tarefas no `demo-dproj`) |
+| `npm run build` | Build de produção |
+
+`GET /api/health` informa se o BFF alcança o Redmine.
+
 ## Design tokens
 
 ```bash
-node design-tokens/build-css.js       # gera theme.css (temas escuro e claro)
-node design-tokens/check-contrast.js  # valida contraste WCAG nos dois temas
+npm run tokens:build   # gera theme.css (temas escuro e claro)
+npm run tokens:check   # valida contraste WCAG nos dois temas
 ```
 
 ## Documentação
@@ -42,7 +62,11 @@ node design-tokens/check-contrast.js  # valida contraste WCAG nos dois temas
 ## Estrutura
 
 ```
-design-tokens/        tokens InfoJr, temas (theme.css), preset Tailwind, verificador de contraste, logo
+design-tokens/        tokens InfoJr, temas (theme.css), preset Tailwind, verificador de contraste, logo original
+src/app/              páginas e Route Handlers do BFF (Next.js App Router)
+src/components/       cabeçalho, seletor de tema e componentes base (Botão, Campo, Card)
+src/services/         cliente tipado do Redmine, erros de domínio e metadados em cache
+public/brand/         logotipo otimizado para a web
 docs/                 arquitetura, setup, ADRs, backlog, referências visuais e logs de execução
 infra/nginx/          proxy do Redmine com CORS restrito
 infra/redmine/        script de configuração da DPROJ (status, papéis, workflow, campos)

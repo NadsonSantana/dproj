@@ -16,7 +16,7 @@ O ponto crítico é o verde principal: `#7CB124` sobre `#EFEFEF` tem 2,24:1 e n�
 
 ## Decisão
 
-1. Oferecer um **tema claro opcional**; o **escuro continua o padrão** e não depende da preferência do sistema operacional, preservando o predomínio dark da marca. A escolha é por usuário (`data-theme="light"` no `<html>`, persistida na Etapa 2).
+1. Oferecer um **tema claro opcional**; o **escuro continua o padrão** e não depende da preferência do sistema operacional, preservando o predomínio dark da marca. A escolha é por usuário (`data-theme="light"` no `<html>`); na Etapa 2 ela foi persistida em cookie no navegador e aplicada por script inline antes da primeira pintura.
 2. Derivar o tema claro **apenas de cores da paleta oficial** (ou de degraus neutros entre elas):
    - fundo `#EFEFEF` (Branco), card `#FFFFFF`, degraus `#E4E4E4` e `#D6D6D6`;
    - texto `#191919` (Preto) e auxiliar `#656263` (Cinza escuro);

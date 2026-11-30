@@ -121,9 +121,12 @@ O manual **não define um tema claro**: as pranchas mostram superfícies claras 
 | `content-accent`, `state-success`, `line-focus-input` | `#7CB124` | `#19720D` | Verde principal como texto no claro dá 2,24:1; Verde profundo dá 5,29:1 |
 | `line-strong`, `line-focus-ring`, `line-error` | `#B6B6B6`, `#EFEFEF`, `#EFEFEF` | `#191919` | Contorno escuro sobre fundo claro |
 | `line-default` (campo) | `#656263` | `#656263` | No claro passa a atender 3:1 (6,03:1) |
+| `surface-header` / `content-on-header` | `#191919` / `#EFEFEF` | iguais | O logotipo disponível tem letras brancas; o cabeçalho fica escuro nos dois temas |
 | `brand-*` | — | iguais | Botão primário mantém `#7CB124` com texto `#191919` (6,84:1) |
 
-Implementação: `design-tokens/build-css.js` gera `theme.css` com variáveis CSS (`:root` = escuro; `[data-theme="light"]` = claro) e o preset Tailwind aponta as cores para essas variáveis, então a troca de tema não exige recompilar nem variantes `dark:`. `node design-tokens/check-contrast.js` valida 18 pares em cada tema (todos AA no claro).
+Implementação: `design-tokens/build-css.js` gera `theme.css` com variáveis CSS (`:root` = escuro; `[data-theme="light"]` = claro) e o preset Tailwind aponta as cores para essas variáveis, então a troca de tema não exige recompilar nem variantes `dark:`. `node design-tokens/check-contrast.js` valida 19 pares em cada tema (todos AA no claro).
+
+Na aplicação (Etapa 2), `src/app/layout.tsx` renderiza o HTML estático no tema escuro e um script inline no `<head>` aplica o cookie `dproj-theme` antes da primeira pintura, sem *flash* e sem tornar as páginas dinâmicas. O botão do cabeçalho (`ThemeToggle`) alterna o tema e grava o cookie por 1 ano.
 
 ## 3. Auditoria da API REST do Redmine
 
@@ -235,4 +238,6 @@ A regra "somente PM conclui" é imposta **no workflow do Redmine**, não no fron
 
 ## 5. Próximos passos
 
-- Etapa 2: carregar Montserrat, Poppins e Geologica via `next/font/google`, aplicar o preset e o `theme.css` de `design-tokens/`, implementar a troca de tema e o cliente BFF com releitura após `PUT` de status (seção 3.4).
+- Etapa 3: Dashboard de portfólio, Kanban da Sprint e Painel de Alocação sobre o cliente do BFF (ADR-006), com estado de fallback quando o Redmine estiver fora do ar.
+- Autenticação da interface (sessão → login do Redmine, ADR-002), pré-requisito para as ações em nome do usuário.
+- Logotipo com letras escuras, para o cabeçalho acompanhar o tema claro.
