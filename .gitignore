@@ -9,3 +9,10 @@ coverage/
 *.log
 .DS_Store
 __pycache__/
+
+# Next.js / Node
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+.vercel
+*.pem
