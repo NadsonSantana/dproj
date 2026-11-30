@@ -87,6 +87,10 @@ STACK_OPTIONS = [
   'Laravel', 'PHP', 'Python', 'Django', 'WordPress', 'PostgreSQL', 'MySQL', 'Docker', 'Figma'
 ].freeze
 
+# Sem SMTP no ambiente local: não tenta enviar notificações.
+ActionMailer::Base.perform_deliveries = false
+Rails.logger.level = :warn
+
 ActiveRecord::Base.transaction do
   # 1. Configurações gerais
   Setting.rest_api_enabled = '1'

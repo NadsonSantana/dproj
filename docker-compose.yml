@@ -38,6 +38,9 @@ services:
       # Lidas por infra/redmine/dproj_setup.rb
       REDMINE_ADMIN_PASSWORD: ${REDMINE_ADMIN_PASSWORD:-}
       REDMINE_HOST_NAME: ${REDMINE_HOST_NAME:-localhost:8080}
+      # Processos do Puma: o `rails server` da imagem sobe um só, e o BFF faz leituras
+      # simultâneas por tela. O Puma 6 lê WEB_CONCURRENCY do ambiente (ADR-004).
+      WEB_CONCURRENCY: ${REDMINE_WEB_CONCURRENCY:-2}
     volumes:
       - redmine_files:/usr/src/redmine/files
       - ./infra/redmine:/dproj-setup:ro
