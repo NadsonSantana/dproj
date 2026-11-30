@@ -50,7 +50,8 @@ export type IssueInclude = "journals" | "children" | "relations" | "attachments"
 
 export interface IssueFilters {
   projectId?: number | string;
-  versionId?: number;
+  /** Uma ou várias versões (Sprints); várias viram "id1|id2", aceito pelo Redmine. */
+  versionId?: number | number[];
   trackerId?: number;
   /** id do status, ou "open" (padrão do Redmine), "closed", "*" (todos). */
   statusId?: number | "open" | "closed" | "*";
@@ -222,6 +223,11 @@ export function createRedmineClient(config: RedmineClientConfig) {
     return data.issue;
   }
 
+  async function listIssueStatuses() {
+    const data = await request("GET", "/issue_statuses.json", z.object({ issue_statuses: z.array(issueStatusSchema) }));
+    return data.issue_statuses;
+  }
+
   return {
     /** Usuário efetivo da chamada (útil para confirmar o mapeamento sessão → login). */
     async getCurrentUser(options: ComoUsuario = {}) {
@@ -229,14 +235,16 @@ export function createRedmineClient(config: RedmineClientConfig) {
       return data.user;
     },
 
+    /** Usuários ativos. Exige a conta de serviço (admin): não aceita asUser. */
+    listUsers() {
+      return listAll("/users.json", "users", userSchema, { query: { status: 1 } });
+    },
+
     listProjects(options: ComoUsuario = {}) {
       return listAll("/projects.json", "projects", projectSchema, options);
     },
 
-    async listIssueStatuses() {
-      const data = await request("GET", "/issue_statuses.json", z.object({ issue_statuses: z.array(issueStatusSchema) }));
-      return data.issue_statuses;
-    },
+    listIssueStatuses,
 
     async listTrackers() {
       const data = await request("GET", "/trackers.json", z.object({ trackers: z.array(trackerSchema) }));
@@ -270,7 +278,7 @@ export function createRedmineClient(config: RedmineClientConfig) {
     listIssues(filters: IssueFilters = {}, options: ComoUsuario = {}) {
       const query: Query = {
         project_id: filters.projectId,
-        fixed_version_id: filters.versionId,
+        fixed_version_id: Array.isArray(filters.versionId) ? filters.versionId.join("|") : filters.versionId,
         tracker_id: filters.trackerId,
         status_id: filters.statusId,
         assigned_to_id: filters.assignedToId,
@@ -313,10 +321,13 @@ export function createRedmineClient(config: RedmineClientConfig) {
       const before = await getIssue(id, ["allowed_statuses"], options);
       if (before.status.id === statusId) return before;
 
-      const allowed = before.allowed_statuses ?? [];
+      // allowed_statuses inclui o status atual; para a mensagem interessam só os destinos.
+      const allowed = (before.allowed_statuses ?? []).filter((s) => s.id !== before.status.id);
       const target = allowed.find((s) => s.id === statusId);
       if (!target) {
-        throw new TransicaoBloqueadaError(id, before.status.name, `#${statusId}`, allowed.map((s) => s.name));
+        // Só no caminho de erro: busca o nome do status pedido para a mensagem ao usuário.
+        const nome = (await listIssueStatuses().catch(() => [])).find((s) => s.id === statusId)?.name;
+        throw new TransicaoBloqueadaError(id, before.status.name, nome ?? `#${statusId}`, allowed.map((s) => s.name));
       }
 
       await request("PUT", `/issues/${id}.json`, null, {

@@ -7,7 +7,6 @@ import {
   RedmineAutenticacaoError,
   RedmineIndisponivelError,
   RespostaInvalidaError,
-  TransicaoBloqueadaError,
   UsuarioRedmineInvalidoError,
   ValidacaoError,
 } from "./redmineErrors";
@@ -130,14 +129,30 @@ describe("paginação", () => {
   });
 });
 
+describe("filtros", () => {
+  it("várias Sprints viram um só filtro com |", async () => {
+    const { fetch, calls } = fakeFetch(() => json({ issues: [], total_count: 0, offset: 0, limit: 100 }));
+    await client(fetch).listIssues({ versionId: [6, 7], statusId: "open" });
+    expect(calls[0].url.searchParams.get("fixed_version_id")).toBe("6|7");
+  });
+});
+
 describe("changeIssueStatus", () => {
   it("bloqueia sem escrever quando o destino não está em allowed_statuses", async () => {
-    const { fetch, calls } = fakeFetch(() => json({ issue: issue(STATUS.emQa, { allowed_statuses: [] }) }));
+    const { fetch, calls } = fakeFetch(
+      () => json({ issue: issue(STATUS.emQa, { allowed_statuses: [STATUS.emQa, STATUS.aguardandoMerge] }) }),
+      () => json({ issue_statuses: Object.values(STATUS) }),
+    );
 
-    const promise = client(fetch).changeIssueStatus(42, STATUS.concluido.id, { asUser: "dev.demo" });
+    const promise = client(fetch).changeIssueStatus(42, STATUS.concluido.id, { asUser: "coord.demo" });
 
-    await expect(promise).rejects.toBeInstanceOf(TransicaoBloqueadaError);
-    expect(calls).toHaveLength(1);
+    // Mensagem com o nome do destino e sem o status atual na lista de permitidos.
+    await expect(promise).rejects.toMatchObject({
+      code: "TRANSICAO_BLOQUEADA",
+      statusDesejado: "Concluído",
+      permitidos: ["Aguardando Merge (PM)"],
+    });
+    expect(calls.map((c) => c.init.method)).toEqual(["GET", "GET"]);
     expect(calls[0].url.searchParams.get("include")).toBe("allowed_statuses");
   });
 
