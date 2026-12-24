@@ -50,8 +50,8 @@ export type IssueInclude = "journals" | "children" | "relations" | "attachments"
 
 export interface IssueFilters {
   projectId?: number | string;
-  /** Uma ou várias versões (Sprints); várias viram "id1|id2", aceito pelo Redmine. */
-  versionId?: number | number[];
+  /** Uma ou várias versões (Sprints), ou "!*" (sem Sprint); várias viram "id1|id2". */
+  versionId?: number | number[] | "!*";
   trackerId?: number;
   /** id do status, ou "open" (padrão do Redmine), "closed", "*" (todos). */
   statusId?: number | "open" | "closed" | "*";
@@ -233,6 +233,20 @@ export function createRedmineClient(config: RedmineClientConfig) {
     async getCurrentUser(options: ComoUsuario = {}) {
       const data = await request("GET", "/users/current.json", z.object({ user: userSchema }), options);
       return data.user;
+    },
+
+    /**
+     * Ids dos projetos em que o usuário é membro. listProjects devolve também os projetos
+     * públicos alheios, que as telas não devem mostrar.
+     */
+    async getMyProjectIds(options: ComoUsuario = {}): Promise<Set<number>> {
+      const data = await request(
+        "GET",
+        "/users/current.json",
+        z.object({ user: z.object({ memberships: z.array(z.object({ project: z.object({ id: z.number().int() }) })) }) }),
+        { ...options, query: { include: "memberships" } },
+      );
+      return new Set(data.user.memberships.map((m) => m.project.id));
     },
 
     /** Usuários ativos. Exige a conta de serviço (admin): não aceita asUser. */

@@ -135,6 +135,12 @@ describe("filtros", () => {
     await client(fetch).listIssues({ versionId: [6, 7], statusId: "open" });
     expect(calls[0].url.searchParams.get("fixed_version_id")).toBe("6|7");
   });
+
+  it("filtra as tarefas sem Sprint", async () => {
+    const { fetch, calls } = fakeFetch(() => json({ issues: [], total_count: 0, offset: 0, limit: 100 }));
+    await client(fetch).listIssues({ versionId: "!*", statusId: "*" });
+    expect(calls[0].url.searchParams.get("fixed_version_id")).toBe("!*");
+  });
 });
 
 describe("changeIssueStatus", () => {

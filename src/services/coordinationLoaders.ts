@@ -17,16 +17,26 @@ import {
 } from "./coordination";
 import { getRedmineClient } from "./redmineClient";
 import { getWorkflowMetadata } from "./redmineMetadata";
-import type { Issue, Membership, Project, Version } from "./redmineSchemas";
+import type { Issue, IssueStatus, Membership, Project, Version } from "./redmineSchemas";
+import {
+  SEM_SPRINT,
+  interpretarFiltros,
+  membrosAtribuiveis,
+  paraTarefaLista,
+  type FiltrosLista,
+  type FiltrosListaEntrada,
+  type TarefaLista,
+} from "./taskList";
 
 const PROJETO_ATIVO = 1;
 const PAPEL_BOT = "Integração (bot)";
 
 async function contexto(login: string) {
   const client = getRedmineClient();
-  const [metadata, projetos] = await Promise.all([
+  const [metadata, projetos, meus] = await Promise.all([
     getWorkflowMetadata(),
     client.listProjects({ asUser: login }),
+    client.getMyProjectIds({ asUser: login }),
   ]);
   const fechados = new Set(metadata.statuses.filter((s) => s.is_closed).map((s) => s.id));
   return {
@@ -34,7 +44,10 @@ async function contexto(login: string) {
     metadata,
     fechados,
     hoje: hojeEmSalvador(),
-    projetos: projetos.filter((p) => p.status === PROJETO_ATIVO),
+    projetos: projetos.filter((p) => p.status === PROJETO_ATIVO && meus.has(p.id)),
+    // Consultas por Sprint ou projeto podem trazer tarefas de outros projetos (versões
+    // compartilhadas, subprojetos): ficam só as dos projetos do usuário.
+    participa: (issue: Issue) => meus.has(issue.project.id),
   };
 }
 
@@ -54,11 +67,12 @@ async function tarefasPorSprint(
   sprints: Version[],
   statusId: "open" | "*",
   login: string,
+  participa: (issue: Issue) => boolean,
 ): Promise<Map<number, Issue[]>> {
   const porSprint = new Map<number, Issue[]>(sprints.map((s) => [s.id, []]));
   if (sprints.length === 0) return porSprint;
   const issues = await client.listIssues({ versionId: sprints.map((s) => s.id), statusId }, { asUser: login });
-  for (const issue of issues) {
+  for (const issue of issues.filter(participa)) {
     if (issue.fixed_version) porSprint.get(issue.fixed_version.id)?.push(issue);
   }
   return porSprint;
@@ -67,7 +81,7 @@ async function tarefasPorSprint(
 // Leituras agrupadas: 1 (projetos) + N (versões) + 2 (tarefas das Sprints e bugs abertos),
 // em vez de 3 por projeto. O Redmine processa poucas requisições ao mesmo tempo.
 export async function carregarPortfolio(login: string): Promise<SaudeProjeto[]> {
-  const { client, metadata, fechados, hoje, projetos } = await contexto(login);
+  const { client, metadata, fechados, hoje, projetos, participa } = await contexto(login);
   const bug = metadata.trackers.find((t) => t.name === TRACKER_BUG);
 
   const [atuais, bugs] = await Promise.all([
@@ -79,6 +93,7 @@ export async function carregarPortfolio(login: string): Promise<SaudeProjeto[]> 
     atuais.flatMap((a) => (a.sprint ? [a.sprint] : [])),
     "*",
     login,
+    participa,
   );
 
   return atuais
@@ -105,7 +120,7 @@ export async function carregarKanban(
   identificador?: string,
   sprintId?: number,
 ): Promise<KanbanDados | null> {
-  const { client, metadata, fechados, hoje, projetos } = await contexto(login);
+  const { client, metadata, fechados, hoje, projetos, participa } = await contexto(login);
   const ordenados = [...projetos].sort((a, b) => a.name.localeCompare(b.name));
   const projeto = ordenados.find((p) => p.identifier === identificador) ?? ordenados[0];
   if (!projeto) return null;
@@ -115,7 +130,7 @@ export async function carregarKanban(
   const issues = sprint
     ? await client.listIssues({ projectId: projeto.id, versionId: sprint.id, statusId: "*" }, { asUser: login })
     : [];
-  const cards = issues.map((i) => paraCard(i, fechados, hoje));
+  const cards = issues.filter(participa).map((i) => paraCard(i, fechados, hoje));
   const resumo = (v: Version) => ({ id: v.id, name: v.name, status: v.status, due_date: v.due_date });
 
   return {
@@ -129,7 +144,7 @@ export async function carregarKanban(
 }
 
 export async function carregarAlocacao(login: string): Promise<{ membros: AlocacaoMembro[]; sprints: number }> {
-  const { client, fechados, hoje, projetos } = await contexto(login);
+  const { client, fechados, hoje, projetos, participa } = await contexto(login);
 
   const [atuais, membrosPorProjeto] = await Promise.all([
     sprintsAtuais(client, projetos, login),
@@ -140,6 +155,7 @@ export async function carregarAlocacao(login: string): Promise<{ membros: Alocac
     atuais.flatMap((a) => (a.sprint ? [a.sprint] : [])),
     "open",
     login,
+    participa,
   );
 
   const sprints: SprintDoProjeto[] = atuais.flatMap(({ projeto, sprint }) =>
@@ -149,4 +165,52 @@ export async function carregarAlocacao(login: string): Promise<{ membros: Alocac
     .flat()
     .filter((m) => !m.roles.every((r) => r.name === PAPEL_BOT));
   return { membros: calcularAlocacao(sprints, membros), sprints: sprints.length };
+}
+
+export interface ListaDados {
+  projetos: { identificador: string; nome: string }[];
+  projeto: { identificador: string; nome: string };
+  sprints: Pick<Version, "id" | "name" | "status" | "due_date">[];
+  membros: { id: number; nome: string }[];
+  status: IssueStatus[];
+  /** Filtros de fato aplicados (os inválidos ficam null). */
+  filtros: FiltrosLista;
+  tarefas: TarefaLista[];
+}
+
+/**
+ * Lista de tarefas de um projeto, com e sem Sprint. Só consulta projetos dos quais o usuário é membro: sem
+ * identificador, ou com um desconhecido, usa o primeiro. Devolve null se não houver projeto.
+ */
+export async function carregarLista(login: string, entrada: FiltrosListaEntrada = {}): Promise<ListaDados | null> {
+  const { client, metadata, fechados, hoje, projetos, participa } = await contexto(login);
+  const ordenados = [...projetos].sort((a, b) => a.name.localeCompare(b.name));
+  const projeto = ordenados.find((p) => p.identifier === entrada.projeto) ?? ordenados[0];
+  if (!projeto) return null;
+
+  const [versoes, memberships] = await Promise.all([
+    client.listVersions(projeto.id, { asUser: login }),
+    client.listMemberships(projeto.id, { asUser: login }),
+  ]);
+  const membros = membrosAtribuiveis(memberships, PAPEL_BOT);
+  const filtros = interpretarFiltros(entrada, { sprints: versoes, membros, status: metadata.statuses });
+  const issues = await client.listIssues(
+    {
+      projectId: projeto.id,
+      versionId: filtros.sprint === SEM_SPRINT ? "!*" : (filtros.sprint ?? undefined),
+      assignedToId: filtros.responsavel ?? undefined,
+      statusId: filtros.status ?? "*",
+    },
+    { asUser: login },
+  );
+
+  return {
+    projetos: ordenados.map((p) => ({ identificador: p.identifier, nome: p.name })),
+    projeto: { identificador: projeto.identifier, nome: projeto.name },
+    sprints: versoes.map((v) => ({ id: v.id, name: v.name, status: v.status, due_date: v.due_date })),
+    membros,
+    status: metadata.statuses,
+    filtros,
+    tarefas: issues.filter(participa).map((i) => paraTarefaLista(i, fechados, hoje)),
+  };
 }
