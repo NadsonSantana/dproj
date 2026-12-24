@@ -17,19 +17,16 @@ async function buscar() {
 }
 
 // Cache em memória, e não "use cache": na fronteira do cache do Next o erro perde a classe
-// RedmineError e a tela quebra em vez de mostrar o estado de falha.
-let cache: { dados: ReturnType<typeof buscar>; expira: number } | undefined;
+// RedmineError e a tela quebra em vez de mostrar o estado de falha. Guarda só o resultado pronto:
+// uma promessa compartilhada entre renderizações poderia ser abortada junto com outra. O relógio é
+// performance.now() porque o Next recusa Date.now() durante a pré-renderização.
+let cache: { dados: Awaited<ReturnType<typeof buscar>>; expira: number } | undefined;
 
-export function getWorkflowMetadata() {
-  if (!cache || Date.now() >= cache.expira) {
-    const atual = { dados: buscar(), expira: Date.now() + VALIDADE_MS };
-    // Falha não fica em cache.
-    atual.dados.catch(() => {
-      if (cache === atual) cache = undefined;
-    });
-    cache = atual;
-  }
-  return cache.dados;
+export async function getWorkflowMetadata() {
+  if (cache && performance.now() < cache.expira) return cache.dados;
+  const dados = await buscar();
+  cache = { dados, expira: performance.now() + VALIDADE_MS };
+  return dados;
 }
 
 /** Ids dos campos personalizados por nome (ex.: "Story Points"); ids mudam entre instâncias. */
