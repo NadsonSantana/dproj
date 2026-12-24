@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { idDaRota, mesmaOrigem } from "./bffGuard";
 import { RedmineIndisponivelError, TransicaoBloqueadaError } from "./redmineErrors";
 import { redmineErrorBody, redmineErrorResponse } from "./redmineHttp";
-import { loginDeDesenvolvimentoAtivo, loginValido } from "./session";
+import { loginDaSessao, loginDeDesenvolvimentoAtivo, loginValido } from "./session";
 
-vi.mock("next/headers", () => ({ cookies: vi.fn() }));
+const cookie = vi.hoisted(() => ({ valor: "" }));
+vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ get: () => ({ value: cookie.valor }) })) }));
 
 function req(headers: Record<string, string>) {
   return new Request("http://localhost:3001/api/issues/1/status", { method: "PATCH", headers });
@@ -38,6 +39,22 @@ describe("sessão de desenvolvimento", () => {
     expect(loginDeDesenvolvimentoAtivo()).toBe(false);
     vi.stubEnv("DPROJ_DEV_LOGIN", "1");
     expect(loginDeDesenvolvimentoAtivo()).toBe(true);
+  });
+
+  it("fica desativada em produção", () => {
+    vi.stubEnv("DPROJ_DEV_LOGIN", "1");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(loginDeDesenvolvimentoAtivo()).toBe(false);
+  });
+
+  it("ignora cookie com conta de serviço, em qualquer caixa", async () => {
+    vi.stubEnv("DPROJ_DEV_LOGIN", "1");
+    for (const login of ["admin", "Admin", "bot-integracoes"]) {
+      cookie.valor = login;
+      expect(await loginDaSessao()).toBeNull();
+    }
+    cookie.valor = "ana.dtec";
+    expect(await loginDaSessao()).toBe("ana.dtec");
   });
 
   it("valida o formato do login", () => {

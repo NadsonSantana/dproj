@@ -55,7 +55,7 @@ npm run dev               # http://localhost:3001
 
 `GET /api/health` informa se o BFF alcança o Redmine.
 
-> **Login de desenvolvimento:** enquanto a autenticação real não existe (issue #19), `DPROJ_DEV_LOGIN=1` no `.env` permite escolher em nome de qual usuário do Redmine agir. Use só na máquina local; sem a variável, as telas pedem login e nenhuma ação é aceita.
+> **Login de desenvolvimento:** enquanto a autenticação real não existe (issue #19), `DPROJ_DEV_LOGIN=1` no `.env` permite escolher em nome de qual usuário do Redmine agir. Use só na máquina local: `npm run dev` escuta apenas em `127.0.0.1`, e a variável é ignorada em produção (`npm start`). Sem ela, as telas pedem login e nenhuma ação é aceita.
 
 ## Design tokens
 

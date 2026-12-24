@@ -2,13 +2,10 @@
 
 import { useState, type DragEvent } from "react";
 
+import { dataCurta } from "@/components/datas";
 import type { CardTarefa } from "@/services/coordination";
 
 export type OpcaoStatus = { id: number; nome: string };
-
-function dataCurta(iso: string) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("pt-BR", { timeZone: "UTC", day: "2-digit", month: "2-digit" });
-}
 
 export function KanbanCard({
   card,
@@ -38,7 +35,8 @@ export function KanbanCard({
       return;
     }
     setOpcoes("carregando");
-    setOpcoes((await carregarOpcoes()) ?? []);
+    // Em caso de falha (null) o menu fecha; o quadro mostra o motivo.
+    setOpcoes(await carregarOpcoes());
   }
 
   return (
