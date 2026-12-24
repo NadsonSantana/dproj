@@ -27,6 +27,7 @@ As referências `#N` dos commits correspondem à coluna **Ref**, que é o númer
 | `Etapa 2` | Fundação frontend e BFF |
 | `Etapa 3` | MVP da coordenação |
 | `Etapa 4` | Integrações GitLab e Discord |
+| `Lista` | Lista editável de tarefas e Sprints |
 
 ## Resumo
 
@@ -51,6 +52,13 @@ As referências `#N` dos commits correspondem à coluna **Ref**, que é o númer
 | #17 | [Etapa 4] ADR-008 integrações e README final | `Docs`, `Etapa 4` | Aberta |
 | #18 | [Etapa 2] Tema claro opcional derivado da paleta InfoJr | `Frontend`, `Docs`, `Etapa 2` | Concluída |
 | #19 | Autenticação real da interface (substituir login de desenvolvimento) | `BFF`, `Frontend`, `Infra` | Aberta |
+| #20 | [Lista] Épico: planejamento de tarefas e Sprints em lista editável | `Lista`, `DPROJ`, `DTEC`, `Frontend`, `BFF` | Aberta |
+| #21 | [Lista] Ver as tarefas do projeto em lista com filtros | `Lista`, `Frontend`, `BFF` | Aberta |
+| #22 | [Lista] Editar atributos da tarefa na própria linha | `Lista`, `Frontend`, `BFF` | Aberta |
+| #23 | [Lista] Mudar o status da tarefa na lista | `Lista`, `Frontend`, `BFF` | Aberta |
+| #24 | [Lista] Criar tarefa na própria lista | `Lista`, `Frontend`, `BFF` | Aberta |
+| #25 | [Lista] Criar e editar Sprints | `Lista`, `DPROJ`, `Frontend`, `BFF` | Aberta |
+| #26 | [Lista] Atribuir Sprint ou responsável em lote | `Lista`, `DPROJ`, `Frontend` | Aberta |
 
 ## Etapa 0 - Descoberta e Governança
 
@@ -294,3 +302,159 @@ Hoje a sessão da interface é um login de desenvolvimento (DPROJ_DEV_LOGIN=1, A
 - [ ] Login do Redmine derivado da identidade autenticada, nunca escolhido pelo usuário
 - [ ] DPROJ_DEV_LOGIN removido ou bloqueado em NODE_ENV=production
 - [ ] Testes do mapeamento identidade → login do Redmine
+
+## Planejamento em lista
+
+### #20 — [Lista] Épico: planejamento de tarefas e Sprints em lista editável
+
+**Labels:** `Lista`, `DPROJ`, `DTEC`, `Frontend`, `BFF`
+
+Ver, criar e atribuir tarefas e Sprints de um projeto numa tabela com edição na própria linha, respeitando as permissões e o workflow do Redmine, que continua sendo o motor.
+
+**Stories:** #21 ver a lista, #22 editar na linha, #23 mudar status, #24 criar tarefa, #25 criar e editar Sprint, #26 atribuir em lote.
+
+**Decisões assumidas:** Trainee e Dev podem reatribuir tarefas e trocar a Sprint (o Redmine já permite); a lista é uma tela separada e o Kanban continua; a Sprint tem só prazo final; em edições simultâneas vale a última gravação.
+
+**Fora da primeira entrega:** colunas configuráveis, visões salvas, agrupamento e ordenação manual; excluir tarefas ou Sprints; descrição, prioridade, subtarefas, comentários e links; vários projetos ao mesmo tempo; tempo real; autenticação real (#19); integrações da Etapa 4.
+
+**Dependência:** a autenticação real (#19) precisa estar pronta antes de outras pessoas usarem a tela.
+
+### Critérios de aceite
+
+- [ ] As stories #21 a #26 estão concluídas
+- [ ] Kanban, Portfólio e Alocação continuam funcionando
+
+## Checklist de Entrega
+
+- [ ] [Backend] Testar no Redmine a limpeza de campos, a mudança ignorada em silêncio e a consulta de permissões
+- [ ] [Backend] ADR-010: escrita de campos confirmada por releitura
+- [ ] [Backend] ADR-011: permissões do Redmine refletidas na interface
+- [ ] [Frontend] ADR-012: tabela própria, sem biblioteca nova
+
+### #21 — [Lista] Ver as tarefas do projeto em lista com filtros
+
+**Labels:** `Lista`, `Frontend`, `BFF`
+
+Como membro do projeto, quero ver as tarefas com seus atributos em colunas, para planejar a Sprint.
+
+### Critérios de aceite
+
+- [ ] Dado que sou membro, quando abro a lista de um projeto, então vejo título, tipo, status, responsável, Sprint, Story Points, prazo e stack, das tarefas com e sem Sprint
+- [ ] Dado um filtro por Sprint (inclusive "Sem Sprint"), responsável ou status, quando aplico, então só aparecem as linhas correspondentes
+- [ ] Dado que nada corresponde ao filtro, quando a lista carrega, então vejo uma mensagem e como limpar o filtro ou criar uma tarefa
+- [ ] Dado o Redmine fora do ar, quando abro a tela, então vejo o estado de falha, sem detalhes internos
+- [ ] Dado que não tenho sessão, quando abro a tela, então sou levado a `/entrar`
+- [ ] Dado um projeto do qual não sou membro, quando tento acessá-lo, então nenhum dado dele é exposto
+
+## Checklist de Entrega
+
+- [ ] [Design] Tabela: densidade, cabeçalho e coluna de título fixos, comportamento no celular e estado vazio
+- [ ] [Backend] Filtro "sem Sprint" no cliente Redmine
+- [ ] [Backend] Carregamento da lista: tarefas, Sprints, membros atribuíveis (sem o bot), opções de Stack, trackers e permissões
+- [ ] [Frontend] Rota `/lista`, item no menu, filtros na URL e tabela
+- [ ] [QA] Filtros, vazio, falha do Redmine, acesso sem sessão, contraste e celular
+
+### #22 — [Lista] Editar atributos da tarefa na própria linha
+
+**Labels:** `Lista`, `Frontend`, `BFF`
+
+Como membro do projeto, quero alterar um atributo na própria linha, para atualizar a tarefa sem abrir o Redmine.
+
+### Critérios de aceite
+
+- [ ] Dado que posso editar, quando altero título, responsável, Sprint, Story Points, prazo ou stack, então a linha mostra que está salvando e depois o valor confirmado pelo Redmine
+- [ ] Dado um campo preenchido (responsável, Sprint, prazo, pontos ou stack), quando o limpo, então ele permanece vazio após recarregar
+- [ ] Dado um valor recusado, uma mudança ignorada pelo Redmine ou falha de rede, quando salvo, então só aquele campo volta ao valor anterior, com o motivo
+- [ ] Dado que não posso editar, então os campos são somente leitura e uma chamada direta recebe 403
+- [ ] Dada uma Sprint fechada ou bloqueada, então ela não é oferecida como destino
+
+## Checklist de Entrega
+
+- [ ] [Design] Estados de célula (leitura, foco, edição, salvando, erro, somente leitura) e navegação por teclado
+- [ ] [Backend] Permitir limpar campos e gravar prazo em `IssueInput`/`IssueUpdate`
+- [ ] [Backend] Atualização confirmada por releitura
+- [ ] [Backend] Rota `PATCH /api/issues/[id]` com validação, sessão e checagem de origem, com testes
+- [ ] [Frontend] Células editáveis reutilizáveis com rollback por campo
+- [ ] [QA] Limpeza de cada campo, Sprint fechada, mudança ignorada e falha de rede contra o Redmine real
+
+### #23 — [Lista] Mudar o status da tarefa na lista
+
+**Labels:** `Lista`, `Frontend`, `BFF`
+
+Como membro do projeto, quero escolher o status na lista, para refletir o andamento da tarefa.
+
+### Critérios de aceite
+
+- [ ] Dado que abro o campo status, quando as opções carregam, então vejo só as transições permitidas ao meu papel
+- [ ] Dado que não há transição permitida, quando abro o campo, então vejo essa explicação
+- [ ] Dada uma transição bloqueada no momento de salvar, então o status volta ao anterior e a mensagem lista os destinos permitidos
+
+## Checklist de Entrega
+
+- [ ] [Design] Seletor de status na célula, com carregamento e sem opções
+- [ ] [Backend] Reaproveitar as rotas de status e transições existentes
+- [ ] [Frontend] Célula de status integrada às rotas do Kanban
+- [ ] [QA] Matriz de transições por papel (Trainee, Dev, PM, Coordenação)
+
+### #24 — [Lista] Criar tarefa na própria lista
+
+**Labels:** `Lista`, `Frontend`, `BFF`
+
+Como Dev, PM ou Coordenação, quero criar uma tarefa numa linha nova, para registrar o trabalho sem sair da tela.
+
+### Critérios de aceite
+
+- [ ] Dado que informo título e tipo, quando confirmo, então a tarefa nasce em Backlog, na Sprint filtrada se houver
+- [ ] Dado que falta o título ou o Redmine recusa, quando confirmo, então o que digitei é preservado e o motivo aparece
+- [ ] Dado que a resposta se perde, então não há reenvio automático e sou orientado a recarregar antes de tentar de novo
+- [ ] Dado que sou Trainee, então não vejo a ação e a chamada direta recebe 403
+
+## Checklist de Entrega
+
+- [ ] [Design] Linha de criação e seus erros
+- [ ] [Backend] Rota `POST /api/issues` com validação, sessão e checagem de origem, com testes
+- [ ] [Frontend] Linha de criação
+- [ ] [QA] Permissão por papel, erros de validação e resposta perdida
+
+### #25 — [Lista] Criar e editar Sprints
+
+**Labels:** `Lista`, `DPROJ`, `Frontend`, `BFF`
+
+Como PM ou Coordenação, quero definir nome, prazo e situação da Sprint, para organizar as entregas.
+
+### Critérios de aceite
+
+- [ ] Dado que informo um nome (prazo opcional), quando salvo, então a Sprint aparece nos filtros e no campo Sprint
+- [ ] Dado que altero nome, prazo ou situação, quando salvo, então a lista, o Kanban e o Portfólio refletem a mudança
+- [ ] Dado um nome repetido ou data inválida, quando salvo, então vejo a mensagem sem perder o formulário
+- [ ] Dado um projeto sem Sprint, então quem pode criar vê o convite para criar a primeira
+- [ ] Dado que sou Dev ou Trainee, então não vejo a ação e a chamada direta recebe 403
+
+## Checklist de Entrega
+
+- [ ] [Design] Formulário de Sprint e estado sem Sprint
+- [ ] [Backend] `createVersion` e `updateVersion` no cliente Redmine
+- [ ] [Backend] Rotas de criação e edição de Sprint, com testes
+- [ ] [Frontend] Formulário de criação e edição de Sprint
+- [ ] [QA] Permissão por papel, nome repetido, data inválida e regressão do Kanban, Portfólio e Alocação
+
+### #26 — [Lista] Atribuir Sprint ou responsável em lote
+
+**Labels:** `Lista`, `DPROJ`, `Frontend`
+
+Como PM ou Coordenação, quero selecionar várias tarefas e definir Sprint ou responsável, para planejar mais rápido.
+
+A restrição a PM e Coordenação é só da interface: o Redmine permite a Dev e Trainee editar uma tarefa por vez.
+
+### Critérios de aceite
+
+- [ ] Dado que há linhas selecionadas, quando aplico, então cada uma é confirmada individualmente
+- [ ] Dada uma falha parcial, então vejo quais deram certo e quais falharam, e só as que falharam continuam selecionadas
+- [ ] Dado que não há seleção, então a ação em lote não aparece
+- [ ] Dado que sou Dev ou Trainee, então não vejo a seleção em lote
+
+## Checklist de Entrega
+
+- [ ] [Design] Seleção de linhas e barra de lote
+- [ ] [Frontend] Seleção e atribuição em lote, enviando uma requisição por vez
+- [ ] [QA] Falha parcial, seleção vazia e visibilidade por papel

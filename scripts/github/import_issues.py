@@ -33,6 +33,9 @@ def issue_body(issue):
     done = issue.get("state") == "closed"
     lines = [issue["description"], "", "### Critérios de aceite", ""]
     lines += [f"- [{'x' if done else ' '}] {item}" for item in issue["acceptance"]]
+    if issue.get("checklist"):
+        lines += ["", "## Checklist de Entrega", ""]
+        lines += [f"- [{'x' if done else ' '}] {item}" for item in issue["checklist"]]
     return "\n".join(lines)
 
 
