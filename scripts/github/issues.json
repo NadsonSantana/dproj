@@ -422,9 +422,9 @@
         "Frontend",
         "BFF"
       ],
-      "description": "Ver, criar e atribuir tarefas e Sprints de um projeto numa tabela com edição na própria linha, respeitando as permissões e o workflow do Redmine, que continua sendo o motor.\n\n**Stories:** #21 ver a lista, #22 editar na linha, #23 mudar status, #24 criar tarefa, #25 criar e editar Sprint, #26 atribuir em lote.\n\n**Decisões assumidas:** Trainee e Dev podem reatribuir tarefas e trocar a Sprint (o Redmine já permite); a lista é uma tela separada e o Kanban continua; a Sprint tem só prazo final; em edições simultâneas vale a última gravação.\n\n**Fora da primeira entrega:** colunas configuráveis, visões salvas, agrupamento e ordenação manual; excluir tarefas ou Sprints; descrição, prioridade, subtarefas, comentários e links; vários projetos ao mesmo tempo; tempo real; autenticação real (#19); integrações da Etapa 4.\n\n**Dependência:** a autenticação real (#19) precisa estar pronta antes de outras pessoas usarem a tela.",
+      "description": "Ver, criar e atribuir tarefas e Sprints de um projeto numa tabela com edição na própria linha, respeitando as permissões e o workflow do Redmine, que continua sendo o motor.\n\n**Stories:** #21 ver a lista, #22 editar na linha, #23 mudar status, #24 criar tarefa, #25 criar e editar Sprint, #26 atribuir em lote, #28 excluir tarefa.\n\n**Decisões assumidas:** Trainee e Dev podem reatribuir tarefas e trocar a Sprint (o Redmine já permite); a lista é uma tela separada e o Kanban continua; a Sprint tem só prazo final; em edições simultâneas vale a última gravação.\n\n**Fora da primeira entrega:** colunas configuráveis, visões salvas, agrupamento e ordenação manual; excluir Sprints ou tarefas em lote; descrição, prioridade, subtarefas, comentários e links; vários projetos ao mesmo tempo; tempo real; autenticação real (#19); integrações da Etapa 4.\n\n**Dependência:** a autenticação real (#19) precisa estar pronta antes de outras pessoas usarem a tela.",
       "acceptance": [
-        "As stories #21 a #26 estão concluídas",
+        "As stories #21 a #26 e #28 estão concluídas",
         "Kanban, Portfólio e Alocação continuam funcionando"
       ],
       "checklist": [
@@ -577,6 +577,32 @@
         "[Design] Seleção de linhas e barra de lote",
         "[Frontend] Seleção e atribuição em lote, enviando uma requisição por vez",
         "[QA] Falha parcial, seleção vazia e visibilidade por papel"
+      ]
+    },
+    {
+      "ref": 28,
+      "title": "[Lista] Excluir tarefa",
+      "milestone": "Planejamento em lista",
+      "labels": [
+        "Lista",
+        "DPROJ",
+        "Frontend",
+        "BFF"
+      ],
+      "description": "Como PM ou Coordenação, quero excluir uma tarefa pela lista, para remover itens criados por engano ou duplicados.\n\nExcluir no Redmine é definitivo e pode apagar junto subtarefas e horas registradas (confirmar no Redmine real); por isso esses casos são bloqueados. Para trabalho que deixou de ser feito, o status \"Cancelado\" preserva o histórico.",
+      "acceptance": [
+        "Dado que sou PM ou Coordenação, quando escolho excluir, então vejo uma confirmação com o número e o título da tarefa e o aviso de que não há como desfazer",
+        "Dada a confirmação, quando a exclusão dá certo, então a linha sai da lista e vejo uma mensagem",
+        "Dado que cancelo a confirmação, então nada muda",
+        "Dada uma tarefa com subtarefas ou horas registradas, então a exclusão é bloqueada e sou orientado a usar o status \"Cancelado\"",
+        "Dada uma recusa do Redmine ou falha de rede, então a linha permanece, com o motivo",
+        "Dado que sou Dev ou Trainee, então não vejo a ação e a chamada direta recebe 403"
+      ],
+      "checklist": [
+        "[Design] Ação na linha e diálogo de confirmação, utilizável por teclado e no celular",
+        "[Backend] Exclusão no cliente Redmine e rota `DELETE /api/issues/[id]`, com sessão, checagem de origem e bloqueios, com testes",
+        "[Frontend] Ação e confirmação na lista",
+        "[QA] Permissão por papel, bloqueios e falha de rede contra o Redmine real"
       ]
     }
   ]

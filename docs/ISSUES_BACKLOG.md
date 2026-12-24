@@ -59,6 +59,7 @@ As referências `#N` dos commits correspondem à coluna **Ref**, que é o númer
 | #24 | [Lista] Criar tarefa na própria lista | `Lista`, `Frontend`, `BFF` | Aberta |
 | #25 | [Lista] Criar e editar Sprints | `Lista`, `DPROJ`, `Frontend`, `BFF` | Aberta |
 | #26 | [Lista] Atribuir Sprint ou responsável em lote | `Lista`, `DPROJ`, `Frontend` | Aberta |
+| #28 | [Lista] Excluir tarefa | `Lista`, `DPROJ`, `Frontend`, `BFF` | Aberta |
 
 ## Etapa 0 - Descoberta e Governança
 
@@ -311,17 +312,17 @@ Hoje a sessão da interface é um login de desenvolvimento (DPROJ_DEV_LOGIN=1, A
 
 Ver, criar e atribuir tarefas e Sprints de um projeto numa tabela com edição na própria linha, respeitando as permissões e o workflow do Redmine, que continua sendo o motor.
 
-**Stories:** #21 ver a lista, #22 editar na linha, #23 mudar status, #24 criar tarefa, #25 criar e editar Sprint, #26 atribuir em lote.
+**Stories:** #21 ver a lista, #22 editar na linha, #23 mudar status, #24 criar tarefa, #25 criar e editar Sprint, #26 atribuir em lote, #28 excluir tarefa.
 
 **Decisões assumidas:** Trainee e Dev podem reatribuir tarefas e trocar a Sprint (o Redmine já permite); a lista é uma tela separada e o Kanban continua; a Sprint tem só prazo final; em edições simultâneas vale a última gravação.
 
-**Fora da primeira entrega:** colunas configuráveis, visões salvas, agrupamento e ordenação manual; excluir tarefas ou Sprints; descrição, prioridade, subtarefas, comentários e links; vários projetos ao mesmo tempo; tempo real; autenticação real (#19); integrações da Etapa 4.
+**Fora da primeira entrega:** colunas configuráveis, visões salvas, agrupamento e ordenação manual; excluir Sprints ou tarefas em lote; descrição, prioridade, subtarefas, comentários e links; vários projetos ao mesmo tempo; tempo real; autenticação real (#19); integrações da Etapa 4.
 
 **Dependência:** a autenticação real (#19) precisa estar pronta antes de outras pessoas usarem a tela.
 
 ### Critérios de aceite
 
-- [ ] As stories #21 a #26 estão concluídas
+- [ ] As stories #21 a #26 e #28 estão concluídas
 - [ ] Kanban, Portfólio e Alocação continuam funcionando
 
 ## Checklist de Entrega
@@ -458,3 +459,27 @@ A restrição a PM e Coordenação é só da interface: o Redmine permite a Dev 
 - [ ] [Design] Seleção de linhas e barra de lote
 - [ ] [Frontend] Seleção e atribuição em lote, enviando uma requisição por vez
 - [ ] [QA] Falha parcial, seleção vazia e visibilidade por papel
+
+### #28 — [Lista] Excluir tarefa
+
+**Labels:** `Lista`, `DPROJ`, `Frontend`, `BFF`
+
+Como PM ou Coordenação, quero excluir uma tarefa pela lista, para remover itens criados por engano ou duplicados.
+
+Excluir no Redmine é definitivo e pode apagar junto subtarefas e horas registradas (confirmar no Redmine real); por isso esses casos são bloqueados. Para trabalho que deixou de ser feito, o status "Cancelado" preserva o histórico.
+
+### Critérios de aceite
+
+- [ ] Dado que sou PM ou Coordenação, quando escolho excluir, então vejo uma confirmação com o número e o título da tarefa e o aviso de que não há como desfazer
+- [ ] Dada a confirmação, quando a exclusão dá certo, então a linha sai da lista e vejo uma mensagem
+- [ ] Dado que cancelo a confirmação, então nada muda
+- [ ] Dada uma tarefa com subtarefas ou horas registradas, então a exclusão é bloqueada e sou orientado a usar o status "Cancelado"
+- [ ] Dada uma recusa do Redmine ou falha de rede, então a linha permanece, com o motivo
+- [ ] Dado que sou Dev ou Trainee, então não vejo a ação e a chamada direta recebe 403
+
+## Checklist de Entrega
+
+- [ ] [Design] Ação na linha e diálogo de confirmação, utilizável por teclado e no celular
+- [ ] [Backend] Exclusão no cliente Redmine e rota `DELETE /api/issues/[id]`, com sessão, checagem de origem e bloqueios, com testes
+- [ ] [Frontend] Ação e confirmação na lista
+- [ ] [QA] Permissão por papel, bloqueios e falha de rede contra o Redmine real
