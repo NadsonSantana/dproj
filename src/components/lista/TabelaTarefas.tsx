@@ -8,6 +8,7 @@ import { extrair, type CampoEditavel } from "@/services/taskEditClient";
 import type { TarefaLista } from "@/services/taskList";
 
 import { CelulaEditavel, type Opcao } from "./CelulaEditavel";
+import { ExcluirTarefa } from "./ExcluirTarefa";
 import { useEdicaoTarefas } from "./useEdicaoTarefas";
 
 /** Valor ausente: traço na tela e texto para leitores de tela. */
@@ -51,7 +52,7 @@ function comAtual(opcoes: Opcao[], atual: { id: number; nome: string } | null, s
   return [...opcoes, { id: atual.id, nome: `${atual.nome} (${sufixo})`, desabilitada: true }];
 }
 
-type Props = Pick<ListaDados, "sprints" | "membros" | "opcoesStack" | "podeEditar"> & {
+type Props = Pick<ListaDados, "sprints" | "membros" | "opcoesStack" | "podeEditar" | "podeExcluir"> & {
   tarefas: TarefaLista[];
   projeto: string;
   /** Exibido quando não há tarefas; o aviso da última gravação continua na tela. */
@@ -59,8 +60,9 @@ type Props = Pick<ListaDados, "sprints" | "membros" | "opcoesStack" | "podeEdita
 };
 
 /** Tarefas em tabela a partir de md; no celular, um cartão por tarefa. */
-export function TabelaTarefas({ tarefas: doServidor, projeto, sprints, membros, opcoesStack, podeEditar, vazio }: Props) {
-  const { tarefas, mensagem, salvar, celula, salvandoTarefa, limparErro } = useEdicaoTarefas(doServidor);
+export function TabelaTarefas({ tarefas: doServidor, projeto, sprints, membros, opcoesStack, podeEditar, podeExcluir, vazio }: Props) {
+  const { tarefas, mensagem, salvar, excluir, excluindo, celula, salvandoTarefa, limparErro } =
+    useEdicaoTarefas(doServidor);
   const abertas = sprints.filter((s) => s.status === "open").map((s) => ({ id: s.id, nome: s.name }));
 
   function editavel(t: TarefaLista, campo: CampoEditavel, rotulo: string, valor: ReactNode) {
@@ -89,6 +91,11 @@ export function TabelaTarefas({ tarefas: doServidor, projeto, sprints, membros, 
 
   const titulo = (t: TarefaLista) =>
     editavel(t, "assunto", "Título", <span className="font-ui font-medium">{t.assunto}</span>);
+
+  const acaoExcluir = (t: TarefaLista) =>
+    podeExcluir ? (
+      <ExcluirTarefa id={t.id} assunto={t.assunto} excluindo={excluindo(t.id)} onConfirmar={() => void excluir(t.id)} />
+    ) : null;
 
   return (
     <>
@@ -148,6 +155,7 @@ export function TabelaTarefas({ tarefas: doServidor, projeto, sprints, membros, 
                     >
                       <Numero id={t.id} />
                       {titulo(t)}
+                      {acaoExcluir(t)}
                     </th>
                     {COLUNAS.map((c) => (
                       <td key={c.titulo} className="border-b border-line-subtle px-3 py-2 align-top">
@@ -168,6 +176,7 @@ export function TabelaTarefas({ tarefas: doServidor, projeto, sprints, membros, 
                   <h2 className="sr-only">Tarefa #{t.id}</h2>
                   <Numero id={t.id} />
                   {titulo(t)}
+                  {acaoExcluir(t)}
                 </div>
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-step-2 gap-y-1">
                   {COLUNAS.map((c) => (

@@ -16,6 +16,7 @@ Registro das decisões arquiteturais do Sistema de Coordenação de Projetos da 
 | [ADR-010](ADR-010-escrita-de-campos-confirmada.md) | Escrita de campos confirmada por releitura | Aceito | Planejamento em lista |
 | [ADR-011](ADR-011-permissoes-do-redmine-na-interface.md) | Permissões do Redmine refletidas na interface | Aceito | Planejamento em lista |
 | [ADR-012](ADR-012-autenticacao-com-conta-do-redmine.md) | Autenticação da interface com a conta do Redmine | Aceito | Autenticação |
+| [ADR-013](ADR-013-exclusao-de-tarefas.md) | Exclusão de tarefas com bloqueio | Aceito | Planejamento em lista |
 
 ## Formato
 

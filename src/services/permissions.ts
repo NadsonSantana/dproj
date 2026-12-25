@@ -3,8 +3,8 @@ import "server-only";
 
 import type { RedmineClient } from "./redmineClient";
 
-/** Algum dos papéis concede edit_issues? Sem papéis (não é membro), não. */
-export async function podeEditarTarefas(client: RedmineClient, idsDosPapeis: number[]): Promise<boolean> {
+/** União das permissões dos papéis. Sem papéis (não é membro), nenhuma. */
+export async function permissoesDosPapeis(client: RedmineClient, idsDosPapeis: number[]): Promise<Set<string>> {
   const papeis = await Promise.all(idsDosPapeis.map((id) => client.getRole(id)));
-  return papeis.some((p) => p.permissions.includes("edit_issues"));
+  return new Set(papeis.flatMap((p) => p.permissions));
 }

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { hojeEmSalvador } from "@/services/coordination";
-import { aplicar, extrair, salvarAlteracao, type Alteracao, type CampoEditavel } from "@/services/taskEditClient";
+import { aplicar, excluirNoServidor, extrair, salvarAlteracao, type Alteracao, type CampoEditavel } from "@/services/taskEditClient";
 import type { TarefaLista } from "@/services/taskList";
 
 export interface EstadoCelula {
@@ -40,13 +40,16 @@ export function useEdicaoTarefas(doServidor: TarefaLista[]) {
   const [origem, setOrigem] = useState(doServidor);
   const [mensagem, setMensagem] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
 
+  const [excluidas, setExcluidas] = useState<ReadonlySet<number>>(new Set());
+  const [excluindo, setExcluindo] = useState<ReadonlySet<number>>(new Set());
+
   if (doServidor !== origem) {
     setOrigem(doServidor);
     setCelulas(reconciliar);
   }
 
   // Só há alterações depois de interação no navegador, então "hoje" não afeta a hidratação.
-  const tarefas = doServidor.map((tarefa) =>
+  const tarefas = doServidor.filter((tarefa) => !excluidas.has(tarefa.id)).map((tarefa) =>
     Object.values(celulas).length === 0
       ? tarefa
       : (["assunto", "responsavel", "sprint", "prazo", "storyPoints", "stack"] as const).reduce((atual, campo) => {
@@ -73,8 +76,24 @@ export function useEdicaoTarefas(doServidor: TarefaLista[]) {
     }
   }
 
+  async function excluir(id: number) {
+    setMensagem(null);
+    setExcluindo((s) => new Set(s).add(id));
+    const resultado = await excluirNoServidor(id);
+    setExcluindo((s) => new Set([...s].filter((i) => i !== id)));
+    if (resultado.ok) {
+      setExcluidas((s) => new Set(s).add(id));
+      setMensagem({ tipo: "ok", texto: `#${id} excluída.` });
+      router.refresh();
+    } else {
+      setMensagem({ tipo: "erro", texto: `#${id} não foi excluída: ${resultado.mensagem}` });
+    }
+  }
+
   return {
     tarefas,
+    excluir,
+    excluindo: (id: number) => excluindo.has(id),
     mensagem,
     salvar,
     celula: (id: number, campo: CampoEditavel): EstadoCelula | undefined => celulas[chave(id, campo)],

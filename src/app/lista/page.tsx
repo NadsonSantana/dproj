@@ -73,6 +73,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/lista">["sear
         membros={dados.membros}
         opcoesStack={dados.opcoesStack}
         podeEditar={dados.podeEditar}
+        podeExcluir={dados.podeExcluir}
         vazio={
           filtrado ? (
             <Card title="Nenhuma tarefa corresponde aos filtros.">

@@ -5,9 +5,9 @@ import "server-only";
 import { z } from "zod";
 
 import { CAMPOS, hojeEmSalvador } from "./coordination";
-import { podeEditarTarefas } from "./permissions";
+import { permissoesDosPapeis } from "./permissions";
 import { getRedmineClient, type EdicaoConfirmavel } from "./redmineClient";
-import { PermissaoNegadaError, RedmineConfigError, ValidacaoError } from "./redmineErrors";
+import { ExclusaoBloqueadaError, PermissaoNegadaError, RedmineConfigError, ValidacaoError } from "./redmineErrors";
 import { getCustomFieldIds, getWorkflowMetadata } from "./redmineMetadata";
 import { paraTarefaLista, type TarefaLista } from "./taskList";
 
@@ -70,7 +70,7 @@ export async function editarTarefa(login: string, issueId: number, edicao: Edica
 
   // Sem participação não há papéis. A conferência é obrigatória: o Redmine responde 204 a quem
   // só pode comentar, e mostra projetos públicos a quem não é membro.
-  if (!(await podeEditarTarefas(client, participacoes.get(issue.project.id) ?? []))) {
+  if (!(await permissoesDosPapeis(client, participacoes.get(issue.project.id) ?? [])).has("edit_issues")) {
     throw new PermissaoNegadaError(`/issues/${issueId}.json`);
   }
 
@@ -85,4 +85,31 @@ export async function editarTarefa(login: string, issueId: number, edicao: Edica
   const { statuses } = await getWorkflowMetadata();
   const fechados = new Set(statuses.filter((s) => s.is_closed).map((s) => s.id));
   return paraTarefaLista(relida, fechados, hojeEmSalvador());
+}
+
+/**
+ * @throws PermissaoNegadaError se o usuário não é membro do projeto da tarefa ou não tem delete_issues.
+ * @throws ExclusaoBloqueadaError se há subtarefas ou horas registradas (ADR-013).
+ */
+export async function excluirTarefa(login: string, issueId: number): Promise<void> {
+  const client = getRedmineClient();
+  const como = { asUser: login };
+  // Lida em nome do usuário: tarefa que ele não vê responde 404.
+  const [issue, participacoes] = await Promise.all([
+    client.getIssue(issueId, [], como),
+    client.getMyMemberships(como),
+  ]);
+  if (!(await permissoesDosPapeis(client, participacoes.get(issue.project.id) ?? [])).has("delete_issues")) {
+    throw new PermissaoNegadaError(`/issues/${issueId}.json`);
+  }
+
+  // Com a conta de serviço: subtarefas e horas que o usuário não vê também seriam apagadas.
+  const [completa, temHoras] = await Promise.all([
+    client.getIssue(issueId, ["children"]),
+    client.temHorasRegistradas(issueId),
+  ]);
+  const motivos = [...(completa.children?.length ? ["subtarefas"] : []), ...(temHoras ? ["horas registradas"] : [])];
+  if (motivos.length > 0) throw new ExclusaoBloqueadaError(issueId, motivos);
+
+  await client.deleteIssue(issueId, como);
 }

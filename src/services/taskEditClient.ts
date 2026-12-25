@@ -202,3 +202,19 @@ export async function salvarAlteracao(issueId: number, alteracao: Alteracao): Pr
     return { ok: false, mensagem: `${SEM_CONEXAO} ${RECARREGUE}` };
   }
 }
+
+export type ResultadoExclusao = { ok: true } | { ok: false; mensagem: string };
+
+/** Nunca lança. A linha só sai da lista com a confirmação do servidor. */
+export async function excluirNoServidor(issueId: number): Promise<ResultadoExclusao> {
+  try {
+    const res = await fetch(`/api/issues/${issueId}`, { method: "DELETE" });
+    if (res.ok) return { ok: true };
+    const erro = erroSchema.safeParse(await res.json().catch(() => null));
+    if (!erro.success) return { ok: false, mensagem: FALHA };
+    // 503 pode chegar depois de o Redmine já ter excluído.
+    return { ok: false, mensagem: res.status === 503 ? `${erro.data.mensagem} ${RECARREGUE}` : erro.data.mensagem };
+  } catch {
+    return { ok: false, mensagem: `${SEM_CONEXAO} ${RECARREGUE}` };
+  }
+}

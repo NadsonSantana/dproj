@@ -368,6 +368,19 @@ export function createRedmineClient(config: RedmineClientConfig) {
 
     getIssue,
 
+    /** A tarefa tem horas lançadas? Lido com a conta de serviço, que vê os lançamentos de todos. */
+    async temHorasRegistradas(issueId: number): Promise<boolean> {
+      const data = await request("GET", "/time_entries.json", z.object({ total_count: z.number().int() }), {
+        query: { issue_id: issueId, limit: 1 },
+      });
+      return data.total_count > 0;
+    },
+
+    /** Exclui em definitivo. O Redmine apaga junto subtarefas e horas, sem perguntar. */
+    deleteIssue(id: number, options: ComoUsuario = {}): Promise<void> {
+      return request("DELETE", `/issues/${id}.json`, null, options);
+    },
+
     async createIssue(input: IssueInput, options: ComoUsuario = {}): Promise<Issue> {
       const data = await request("POST", "/issues.json", z.object({ issue: issueSchema }), {
         ...options,

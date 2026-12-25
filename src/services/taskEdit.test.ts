@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PermissaoNegadaError, ValidacaoError } from "./redmineErrors";
-import { edicaoSchema, editarTarefa } from "./taskEdit";
+import { ExclusaoBloqueadaError, PermissaoNegadaError, ValidacaoError } from "./redmineErrors";
+import { edicaoSchema, editarTarefa, excluirTarefa } from "./taskEdit";
 
 const redmine = vi.hoisted(() => ({
   getIssue: vi.fn(),
@@ -9,6 +9,8 @@ const redmine = vi.hoisted(() => ({
   getRole: vi.fn(),
   listVersions: vi.fn(),
   updateIssueConfirmed: vi.fn(),
+  temHorasRegistradas: vi.fn(),
+  deleteIssue: vi.fn(),
 }));
 vi.mock("./redmineClient", () => ({ getRedmineClient: () => redmine }));
 vi.mock("./redmineMetadata", () => ({
@@ -114,5 +116,42 @@ describe("editarTarefa", () => {
   it.each([11, 12, 99])("recusa a Sprint %i (bloqueada, fechada ou de outro projeto)", async (sprintId) => {
     await expect(editarTarefa("dev.demo", 42, { sprintId })).rejects.toBeInstanceOf(ValidacaoError);
     expect(redmine.updateIssueConfirmed).not.toHaveBeenCalled();
+  });
+});
+
+describe("excluirTarefa", () => {
+  beforeEach(() => {
+    redmine.getRole.mockResolvedValue({ id: 3, name: "PM", permissions: ["edit_issues", "delete_issues"] });
+    redmine.temHorasRegistradas.mockResolvedValue(false);
+  });
+
+  it("exclui em nome do usuário quando nada seria apagado junto", async () => {
+    await excluirTarefa("pm.demo", 42);
+    expect(redmine.deleteIssue).toHaveBeenCalledWith(42, { asUser: "pm.demo" });
+    // Subtarefas são procuradas com a conta de serviço.
+    expect(redmine.getIssue).toHaveBeenCalledWith(42, ["children"]);
+  });
+
+  it("recusa sem delete_issues ou sem participação, sem excluir", async () => {
+    redmine.getRole.mockResolvedValue({ id: 3, name: "Dev", permissions: ["edit_issues"] });
+    await expect(excluirTarefa("dev.demo", 42)).rejects.toBeInstanceOf(PermissaoNegadaError);
+    redmine.getMyMemberships.mockResolvedValue(new Map());
+    await expect(excluirTarefa("pm.demo", 42)).rejects.toBeInstanceOf(PermissaoNegadaError);
+    expect(redmine.deleteIssue).not.toHaveBeenCalled();
+  });
+
+  it("bloqueia com subtarefas ou horas e orienta o cancelamento", async () => {
+    redmine.getIssue.mockResolvedValue({ ...ISSUE, children: [{ id: 43 }] });
+    await expect(excluirTarefa("pm.demo", 42)).rejects.toThrow(/subtarefas.*Cancelado/);
+    redmine.getIssue.mockResolvedValue(ISSUE);
+    redmine.temHorasRegistradas.mockResolvedValue(true);
+    await expect(excluirTarefa("pm.demo", 42)).rejects.toBeInstanceOf(ExclusaoBloqueadaError);
+    expect(redmine.deleteIssue).not.toHaveBeenCalled();
+  });
+
+  it("não exclui se a conferência falhar", async () => {
+    redmine.temHorasRegistradas.mockRejectedValue(new Error("fora"));
+    await expect(excluirTarefa("pm.demo", 42)).rejects.toThrow("fora");
+    expect(redmine.deleteIssue).not.toHaveBeenCalled();
   });
 });
