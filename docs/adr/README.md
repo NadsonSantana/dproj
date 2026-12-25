@@ -15,6 +15,7 @@ Registro das decisões arquiteturais do Sistema de Coordenação de Projetos da 
 | [ADR-009](ADR-009-tema-claro-derivado.md) | Tema claro opcional derivado da paleta InfoJr | Aceito (validado pelo marketing) | 1 |
 | [ADR-010](ADR-010-escrita-de-campos-confirmada.md) | Escrita de campos confirmada por releitura | Aceito | Planejamento em lista |
 | [ADR-011](ADR-011-permissoes-do-redmine-na-interface.md) | Permissões do Redmine refletidas na interface | Aceito | Planejamento em lista |
+| [ADR-012](ADR-012-autenticacao-com-conta-do-redmine.md) | Autenticação da interface com a conta do Redmine | Aceito | Autenticação |
 
 ## Formato
 

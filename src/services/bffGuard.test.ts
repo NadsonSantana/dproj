@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { idDaRota, mesmaOrigem } from "./bffGuard";
 import { RedmineIndisponivelError, TransicaoBloqueadaError } from "./redmineErrors";
 import { redmineErrorBody, redmineErrorResponse } from "./redmineHttp";
-import { loginDaSessao, loginDeDesenvolvimentoAtivo, loginValido } from "./session";
+import { loginDaSessao, loginValido } from "./session";
+import { criarToken, VALIDADE_SESSAO_S } from "./sessionToken";
 
 const cookie = vi.hoisted(() => ({ valor: "" }));
 vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ get: () => ({ value: cookie.valor }) })) }));
@@ -31,30 +32,42 @@ describe("idDaRota", () => {
   });
 });
 
-describe("sessão de desenvolvimento", () => {
+describe("sessão", () => {
+  const segredo = "s".repeat(32);
   afterEach(() => vi.unstubAllEnvs());
 
-  it("só fica ativa com DPROJ_DEV_LOGIN=1", () => {
-    vi.stubEnv("DPROJ_DEV_LOGIN", "");
-    expect(loginDeDesenvolvimentoAtivo()).toBe(false);
-    vi.stubEnv("DPROJ_DEV_LOGIN", "1");
-    expect(loginDeDesenvolvimentoAtivo()).toBe(true);
-  });
+  const com = (login: string, chave = segredo, emitidoEm = Date.now()) => {
+    cookie.valor = criarToken(login, chave, emitidoEm);
+    return loginDaSessao();
+  };
 
-  it("fica desativada em produção", () => {
-    vi.stubEnv("DPROJ_DEV_LOGIN", "1");
-    vi.stubEnv("NODE_ENV", "production");
-    expect(loginDeDesenvolvimentoAtivo()).toBe(false);
-  });
-
-  it("ignora cookie com conta de serviço, em qualquer caixa", async () => {
-    vi.stubEnv("DPROJ_DEV_LOGIN", "1");
-    for (const login of ["admin", "Admin", "bot-integracoes"]) {
-      cookie.valor = login;
-      expect(await loginDaSessao()).toBeNull();
-    }
+  it("aceita só token assinado com o segredo do servidor e dentro da validade", async () => {
+    vi.stubEnv("DPROJ_SESSION_SECRET", segredo);
+    expect(await com("ana.dtec")).toBe("ana.dtec");
+    expect(await com("ana.dtec", "x".repeat(32))).toBeNull();
+    expect(await com("ana.dtec", segredo, Date.now() - (VALIDADE_SESSAO_S + 1) * 1000)).toBeNull();
     cookie.valor = "ana.dtec";
-    expect(await loginDaSessao()).toBe("ana.dtec");
+    expect(await loginDaSessao()).toBeNull();
+  });
+
+  it("recusa conteúdo trocado mantendo a assinatura", async () => {
+    vi.stubEnv("DPROJ_SESSION_SECRET", segredo);
+    const assinatura = criarToken("ana.dtec", segredo, Date.now()).split(".")[1];
+    const corpo = criarToken("coord.demo", segredo, Date.now()).split(".")[0];
+    cookie.valor = `${corpo}.${assinatura}`;
+    expect(await loginDaSessao()).toBeNull();
+  });
+
+  it("não há sessão sem segredo, ou com segredo curto", async () => {
+    vi.stubEnv("DPROJ_SESSION_SECRET", "");
+    expect(await com("ana.dtec")).toBeNull();
+    vi.stubEnv("DPROJ_SESSION_SECRET", "curto");
+    expect(await com("ana.dtec", "curto")).toBeNull();
+  });
+
+  it("ignora conta de serviço, em qualquer caixa", async () => {
+    vi.stubEnv("DPROJ_SESSION_SECRET", segredo);
+    for (const login of ["admin", "Admin", "bot-integracoes"]) expect(await com(login)).toBeNull();
   });
 
   it("valida o formato do login", () => {
