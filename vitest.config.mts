@@ -2,7 +2,8 @@ import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
+// "--mode integration" liga o teste contra o Redmine local sem depender da sintaxe do shell.
+export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
@@ -13,5 +14,6 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    env: mode === "integration" ? { REDMINE_INTEGRATION: "1" } : {},
   },
-});
+}));

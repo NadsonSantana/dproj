@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { FallbackState } from "@/components/FallbackState";
 import { FiltrosForm } from "@/components/lista/FiltrosForm";
+import { ManterUltimaLista } from "@/components/lista/ManterUltimaLista";
 import { TabelaTarefas } from "@/components/lista/TabelaTarefas";
 import { Card } from "@/components/ui/Card";
 import { carregarLista } from "@/services/coordinationLoaders";
@@ -33,15 +34,24 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/lista">["sear
 
   const params = await searchParams;
   const resultado = await tentar(() => carregarLista(login, params));
-  if (!resultado.ok) return <FallbackState erro={resultado.erro} />;
+  const consulta = JSON.stringify(params);
+  if (!resultado.ok) {
+    return (
+      <Moldura
+        consulta={consulta}
+        erro={<FallbackState erro={resultado.erro} />}
+        indisponivel={resultado.erro.erro === "INDISPONIVEL"}
+      />
+    );
+  }
   const dados = resultado.dados;
   if (!dados) return <Card title="Nenhum projeto ativo">Você ainda não é membro de nenhum projeto ativo.</Card>;
 
   const { projeto, filtros, tarefas } = dados;
   const filtrado = filtros.sprint !== null || filtros.responsavel !== null || filtros.status !== null;
 
-  return (
-    <div className="flex flex-col gap-step-3">
+  const lista = (
+    <>
       <FiltrosForm
         key={`${projeto.identificador}|${filtros.sprint}|${filtros.responsavel}|${filtros.status}`}
         projetos={dados.projetos}
@@ -78,6 +88,27 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/lista">["sear
           )
         }
       />
+    </>
+  );
+
+  return <Moldura consulta={consulta} lista={lista} />;
+}
+
+/** Mesma estrutura no sucesso e na falha, para o cliente poder manter a última lista. */
+function Moldura({
+  consulta,
+  lista = null,
+  erro = null,
+  indisponivel = false,
+}: {
+  consulta: string;
+  lista?: ReactNode;
+  erro?: ReactNode;
+  indisponivel?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-step-3">
+      <ManterUltimaLista consulta={consulta} lista={lista} erro={erro} indisponivel={indisponivel} />
     </div>
   );
 }
