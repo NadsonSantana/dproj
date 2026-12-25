@@ -205,3 +205,50 @@ describe("changeIssueStatus", () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+describe("updateIssueConfirmed", () => {
+  const semConteudo = () => new Response(null, { status: 204 });
+  const campo = (id: number, name: string, value: string | string[]) => ({ id, name, value });
+
+  it("limpa campos com texto vazio e confirma relendo", async () => {
+    const { fetch, calls } = fakeFetch(semConteudo, () =>
+      json({ issue: issue(STATUS.emDev, { custom_fields: [campo(5, "Stack", [])] }) }),
+    );
+
+    await client(fetch).updateIssueConfirmed(
+      42,
+      { versionId: null, assignedToId: null, dueDate: null, customFields: [{ id: 5, value: [""] }] },
+      { asUser: "dev.demo" },
+    );
+
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      issue: { fixed_version_id: "", assigned_to_id: "", due_date: "", custom_fields: [{ id: 5, value: [""] }] },
+    });
+    expect(calls.map((c) => c.init.method)).toEqual(["PUT", "GET"]);
+  });
+
+  it("ignora a ordem dos valores de lista", async () => {
+    const { fetch } = fakeFetch(semConteudo, () =>
+      json({ issue: issue(STATUS.emDev, { custom_fields: [campo(5, "Stack", ["React", "Docker"])] }) }),
+    );
+    await expect(
+      client(fetch).updateIssueConfirmed(42, { customFields: [{ id: 5, value: ["Docker", "React"] }] }),
+    ).resolves.toMatchObject({ id: 42 });
+  });
+
+  it.each([
+    [{ subject: "Outro" }, "Título"],
+    [{ assignedToId: 3 }, "Responsável"],
+    [{ versionId: 3 }, "Sprint"],
+    [{ dueDate: "2026-12-31" }, "Prazo"],
+    [{ customFields: [{ id: 1, value: "8" }] }, "Story Points"],
+  ])("detecta %j ignorado em silêncio", async (input, nome) => {
+    const { fetch } = fakeFetch(semConteudo, () =>
+      json({ issue: issue(STATUS.emDev, { custom_fields: [campo(1, "Story Points", "3")] }) }),
+    );
+    await expect(client(fetch).updateIssueConfirmed(42, input)).rejects.toMatchObject({
+      code: "NAO_APLICADA",
+      campos: [nome],
+    });
+  });
+});

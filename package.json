@@ -11,7 +11,7 @@
     "test": "vitest run",
     "tokens:build": "node design-tokens/build-css.js",
     "tokens:check": "node design-tokens/check-contrast.js",
-    "test:integration": "REDMINE_INTEGRATION=1 vitest run src/services/redmineClient.integration.test.ts"
+    "test:integration": "vitest run --mode integration src/services/redmineClient.integration.test.ts"
   },
   "dependencies": {
     "next": "16.4.6",
