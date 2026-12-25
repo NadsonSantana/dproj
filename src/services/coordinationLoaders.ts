@@ -2,6 +2,7 @@
 import "server-only";
 
 import {
+  CAMPOS,
   TRACKER_BUG,
   avaliarSaude,
   calcularAlocacao,
@@ -15,6 +16,7 @@ import {
   type SaudeProjeto,
   type SprintDoProjeto,
 } from "./coordination";
+import { podeEditarTarefas } from "./permissions";
 import { getRedmineClient } from "./redmineClient";
 import { getWorkflowMetadata } from "./redmineMetadata";
 import type { Issue, IssueStatus, Membership, Project, Version } from "./redmineSchemas";
@@ -36,13 +38,15 @@ async function contexto(login: string) {
   const [metadata, projetos, meus] = await Promise.all([
     getWorkflowMetadata(),
     client.listProjects({ asUser: login }),
-    client.getMyProjectIds({ asUser: login }),
+    client.getMyMemberships({ asUser: login }),
   ]);
   const fechados = new Set(metadata.statuses.filter((s) => s.is_closed).map((s) => s.id));
   return {
     client,
     metadata,
     fechados,
+    /** Ids dos papéis do usuário por projeto. */
+    papeis: meus,
     hoje: hojeEmSalvador(),
     projetos: projetos.filter((p) => p.status === PROJETO_ATIVO && meus.has(p.id)),
     // Consultas por Sprint ou projeto podem trazer tarefas de outros projetos (versões
@@ -176,6 +180,10 @@ export interface ListaDados {
   /** Filtros de fato aplicados (os inválidos ficam null). */
   filtros: FiltrosLista;
   tarefas: TarefaLista[];
+  /** O usuário tem a permissão edit_issues no projeto. */
+  podeEditar: boolean;
+  /** Valores aceitos pelo campo Stack. */
+  opcoesStack: string[];
 }
 
 /**
@@ -183,15 +191,17 @@ export interface ListaDados {
  * identificador, ou com um desconhecido, usa o primeiro. Devolve null se não houver projeto.
  */
 export async function carregarLista(login: string, entrada: FiltrosListaEntrada = {}): Promise<ListaDados | null> {
-  const { client, metadata, fechados, hoje, projetos, participa } = await contexto(login);
+  const { client, metadata, fechados, hoje, projetos, participa, papeis } = await contexto(login);
   const ordenados = [...projetos].sort((a, b) => a.name.localeCompare(b.name));
   const projeto = ordenados.find((p) => p.identifier === entrada.projeto) ?? ordenados[0];
   if (!projeto) return null;
 
-  const [versoes, memberships] = await Promise.all([
+  const [versoes, memberships, podeEditar] = await Promise.all([
     client.listVersions(projeto.id, { asUser: login }),
     client.listMemberships(projeto.id, { asUser: login }),
+    podeEditarTarefas(client, papeis.get(projeto.id) ?? []),
   ]);
+  const stack = metadata.customFields.find((f) => f.name === CAMPOS.stack && f.customized_type === "issue");
   const membros = membrosAtribuiveis(memberships, PAPEL_BOT);
   const filtros = interpretarFiltros(entrada, { sprints: versoes, membros, status: metadata.statuses });
   const issues = await client.listIssues(
@@ -212,5 +222,7 @@ export async function carregarLista(login: string, entrada: FiltrosListaEntrada 
     status: metadata.statuses,
     filtros,
     tarefas: issues.filter(participa).map((i) => paraTarefaLista(i, fechados, hoje)),
+    podeEditar,
+    opcoesStack: stack?.possible_values?.map((v) => v.value) ?? [],
   };
 }

@@ -1,12 +1,14 @@
 // Cliente HTTP tipado da API REST do Redmine, usado somente no servidor (BFF).
 // - Autentica com a chave de serviço (admin) e age em nome do usuário via X-Redmine-Switch-User (ADR-002).
 // - Valida toda resposta com zod e converte falhas em erros de domínio (redmineErrors.ts, ADR-006).
-// - Mudanças de status são confirmadas relendo a tarefa: o Redmine ignora transições inválidas em silêncio.
+// - Mudanças de status e de campos são confirmadas relendo a tarefa: o Redmine ignora em silêncio o que não
+//   pode aplicar (ADR-006, ADR-010).
 import "server-only";
 
 import { z } from "zod";
 
 import {
+  AtualizacaoNaoAplicadaError,
   NaoEncontradoError,
   PermissaoNegadaError,
   RedmineAutenticacaoError,
@@ -24,6 +26,7 @@ import {
   issueStatusSchema,
   membershipSchema,
   projectSchema,
+  roleSchema,
   timeEntrySchema,
   trackerSchema,
   userSchema,
@@ -71,14 +74,21 @@ export interface IssueInput {
   trackerId: number;
   subject: string;
   description?: string;
-  versionId?: number;
-  assignedToId?: number;
+  /** null limpa o campo (vale também para assignedToId e dueDate). */
+  versionId?: number | null;
+  assignedToId?: number | null;
+  /** Prazo (AAAA-MM-DD). */
+  dueDate?: string | null;
   parentIssueId?: number;
   priorityId?: number;
   customFields?: CustomFieldInput[];
 }
 
+/** Para limpar um campo personalizado: value "" (campos de lista múltipla: [""]). */
 export type IssueUpdate = Partial<Omit<IssueInput, "projectId">> & { notes?: string };
+
+/** Campos cuja gravação pode ser confirmada por releitura (updateIssueConfirmed). */
+export type EdicaoConfirmavel = Pick<IssueUpdate, "subject" | "versionId" | "assignedToId" | "dueDate" | "customFields">;
 
 type Query = Record<string, string | number | undefined>;
 
@@ -92,6 +102,31 @@ const PAGE_SIZE = 100;
 // looseObject preserva a chave da coleção ("issues", "projects"...), validada à parte em listAll.
 const pageMeta = z.looseObject({ total_count: z.number().int(), offset: z.number().int(), limit: z.number().int() });
 
+/** O Redmine limpa um campo quando recebe texto vazio; undefined fica fora do JSON e não mexe nele. */
+function vazioSeNulo<T>(valor: T | null | undefined): T | "" | undefined {
+  return valor === null ? "" : valor;
+}
+
+/** Valor de campo personalizado como conjunto ordenado; vazio pode voltar como "", null ou [""]. */
+function valores(valor: string | string[] | null | undefined): string {
+  return JSON.stringify([valor ?? []].flat().filter((v) => v !== "").sort());
+}
+
+/** Nomes (para o usuário) dos campos pedidos que a tarefa relida não reflete. */
+function camposNaoAplicados(issue: Issue, input: EdicaoConfirmavel): string[] {
+  const difere = <T>(pedido: T | undefined, atual: T) => pedido !== undefined && pedido !== atual;
+  const campos: string[] = [];
+  if (difere(input.subject, issue.subject)) campos.push("Título");
+  if (difere(input.assignedToId, issue.assigned_to?.id ?? null)) campos.push("Responsável");
+  if (difere(input.versionId, issue.fixed_version?.id ?? null)) campos.push("Sprint");
+  if (difere(input.dueDate, issue.due_date ?? null)) campos.push("Prazo");
+  for (const pedido of input.customFields ?? []) {
+    const atual = issue.custom_fields?.find((c) => c.id === pedido.id);
+    if (valores(pedido.value) !== valores(atual?.value)) campos.push(atual?.name ?? `Campo #${pedido.id}`);
+  }
+  return campos;
+}
+
 function issueBody(input: IssueUpdate & { projectId?: number | string; statusId?: number }) {
   return {
     issue: {
@@ -100,8 +135,9 @@ function issueBody(input: IssueUpdate & { projectId?: number | string; statusId?
       status_id: input.statusId,
       subject: input.subject,
       description: input.description,
-      fixed_version_id: input.versionId,
-      assigned_to_id: input.assignedToId,
+      fixed_version_id: vazioSeNulo(input.versionId),
+      assigned_to_id: vazioSeNulo(input.assignedToId),
+      due_date: vazioSeNulo(input.dueDate),
       parent_issue_id: input.parentIssueId,
       priority_id: input.priorityId,
       custom_fields: input.customFields,
@@ -236,17 +272,24 @@ export function createRedmineClient(config: RedmineClientConfig) {
     },
 
     /**
-     * Ids dos projetos em que o usuário é membro. listProjects devolve também os projetos
-     * públicos alheios, que as telas não devem mostrar.
+     * Projetos em que o usuário é membro, com os ids dos papéis dele em cada um. listProjects
+     * devolve também os projetos públicos alheios, que as telas não devem mostrar.
      */
-    async getMyProjectIds(options: ComoUsuario = {}): Promise<Set<number>> {
+    async getMyMemberships(options: ComoUsuario = {}): Promise<Map<number, number[]>> {
+      const id = z.object({ id: z.number().int() });
       const data = await request(
         "GET",
         "/users/current.json",
-        z.object({ user: z.object({ memberships: z.array(z.object({ project: z.object({ id: z.number().int() }) })) }) }),
+        z.object({ user: z.object({ memberships: z.array(z.object({ project: id, roles: z.array(id) })) }) }),
         { ...options, query: { include: "memberships" } },
       );
-      return new Set(data.user.memberships.map((m) => m.project.id));
+      return new Map(data.user.memberships.map((m) => [m.project.id, m.roles.map((r) => r.id)]));
+    },
+
+    /** Papel com suas permissões. Lido com a conta de serviço. */
+    async getRole(id: number) {
+      const data = await request("GET", `/roles/${id}.json`, z.object({ role: roleSchema }));
+      return data.role;
     },
 
     /** Usuários ativos. Exige a conta de serviço (admin): não aceita asUser. */
@@ -317,6 +360,19 @@ export function createRedmineClient(config: RedmineClientConfig) {
     /** Atualiza campos da tarefa. Para mudar o status, use changeIssueStatus. */
     updateIssue(id: number, input: IssueUpdate, options: ComoUsuario = {}): Promise<void> {
       return request("PUT", `/issues/${id}.json`, null, { ...options, body: issueBody(input) });
+    },
+
+    /**
+     * Grava campos e relê a tarefa: o Redmine responde 204 mesmo quando ignora a mudança
+     * (campo somente leitura no workflow, datas calculadas pelas subtarefas, falta de permissão).
+     * @throws AtualizacaoNaoAplicadaError quando a releitura não reflete o que foi pedido.
+     */
+    async updateIssueConfirmed(id: number, input: EdicaoConfirmavel, options: ComoUsuario = {}): Promise<Issue> {
+      await request("PUT", `/issues/${id}.json`, null, { ...options, body: issueBody(input) });
+      const after = await getIssue(id, [], options);
+      const campos = camposNaoAplicados(after, input);
+      if (campos.length > 0) throw new AtualizacaoNaoAplicadaError(id, campos);
+      return after;
     },
 
     /**

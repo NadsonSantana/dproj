@@ -6,7 +6,13 @@ import { existsSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { createRedmineClient, type RedmineClient } from "./redmineClient";
-import { PermissaoNegadaError, TransicaoBloqueadaError, UsuarioRedmineInvalidoError } from "./redmineErrors";
+import {
+  AtualizacaoNaoAplicadaError,
+  PermissaoNegadaError,
+  TransicaoBloqueadaError,
+  UsuarioRedmineInvalidoError,
+  ValidacaoError,
+} from "./redmineErrors";
 
 const enabled = process.env.REDMINE_INTEGRATION === "1";
 
@@ -90,6 +96,67 @@ describe.skipIf(!enabled)("redmineClient contra o Redmine local", { timeout: 30_
     await expect(
       racing.changeIssueStatus(issue.id, status["Backlog"], { asUser: "pm.demo" }),
     ).rejects.toMatchObject({ code: "TRANSICAO_BLOQUEADA", statusAtual: "A Fazer" });
+  });
+
+  it("grava e limpa cada campo editável, confirmando por releitura", async () => {
+    const como = { asUser: "dev.demo" };
+    const sprint = (await client.listVersions("demo-dproj")).find((v) => v.name === "Sprint 01")!;
+    const eu = await client.getCurrentUser(como);
+    const { id } = await client.createIssue({ projectId: "demo-dproj", trackerId, subject: "Edição de campos" }, como);
+
+    const preenchido = await client.updateIssueConfirmed(
+      id,
+      {
+        subject: "Edição de campos (alterada)",
+        assignedToId: eu.id,
+        versionId: sprint.id,
+        dueDate: "2099-12-31",
+        customFields: [
+          { id: fields["Story Points"], value: "5" },
+          { id: fields["Stack"], value: ["TypeScript", "Next.js"] },
+        ],
+      },
+      como,
+    );
+    expect(preenchido.due_date).toBe("2099-12-31");
+
+    const limpo = await client.updateIssueConfirmed(
+      id,
+      {
+        assignedToId: null,
+        versionId: null,
+        dueDate: null,
+        customFields: [
+          { id: fields["Story Points"], value: "" },
+          { id: fields["Stack"], value: [""] },
+        ],
+      },
+      como,
+    );
+    expect(limpo.assigned_to).toBeUndefined();
+    expect(limpo.fixed_version).toBeUndefined();
+    expect(limpo.due_date ?? null).toBeNull();
+
+    await expect(client.updateIssueConfirmed(id, { assignedToId: 999_999 }, como)).rejects.toBeInstanceOf(
+      ValidacaoError,
+    );
+  });
+
+  // Datas de tarefa com subtarefas são calculadas pelo Redmine (configuração padrão).
+  it("detecta mudança de campo ignorada em silêncio", async () => {
+    const como = { asUser: "dev.demo" };
+    const base = { projectId: "demo-dproj", trackerId };
+    const pai = await client.createIssue({ ...base, subject: "Tarefa com subtarefa" }, como);
+    await client.createIssue({ ...base, subject: "Subtarefa", parentIssueId: pai.id }, como);
+    await expect(client.updateIssueConfirmed(pai.id, { dueDate: "2099-12-31" }, como)).rejects.toBeInstanceOf(
+      AtualizacaoNaoAplicadaError,
+    );
+  });
+
+  it("informa os papéis do usuário e as permissões deles", async () => {
+    const participacoes = await client.getMyMemberships({ asUser: "dev.demo" });
+    const papeis = await Promise.all([...participacoes.values()].flat().map((id) => client.getRole(id)));
+    expect(papeis.some((p) => p.permissions.includes("edit_issues"))).toBe(true);
   });
 
   it("bot não cria tarefas", async () => {

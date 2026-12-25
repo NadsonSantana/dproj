@@ -9,6 +9,7 @@ export type RedmineErrorCode =
   | "USUARIO_INVALIDO"
   | "VALIDACAO"
   | "TRANSICAO_BLOQUEADA"
+  | "NAO_APLICADA"
   | "INDISPONIVEL"
   | "RESPOSTA_INVALIDA"
   | "INESPERADO";
@@ -85,6 +86,19 @@ export class TransicaoBloqueadaError extends RedmineError {
         (permitidos.length ? `. Permitidos: ${permitidos.join(", ")}` : ". Nenhuma transição permitida"),
       409,
     );
+  }
+}
+
+/**
+ * O Redmine aceitou a gravação (204), mas a releitura mostra que não aplicou a mudança.
+ * Produzido pelo cliente em updateIssueConfirmed (ADR-010).
+ */
+export class AtualizacaoNaoAplicadaError extends RedmineError {
+  constructor(
+    readonly issueId: number,
+    readonly campos: string[],
+  ) {
+    super("NAO_APLICADA", `O Redmine não aplicou a mudança em ${campos.join(", ")} na tarefa #${issueId}.`, 409);
   }
 }
 

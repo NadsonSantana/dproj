@@ -5,7 +5,8 @@ import { PermissaoNegadaError, RedmineIndisponivelError } from "./redmineErrors"
 
 const redmine = vi.hoisted(() => ({
   listProjects: vi.fn(),
-  getMyProjectIds: vi.fn(),
+  getMyMemberships: vi.fn(),
+  getRole: vi.fn(),
   listVersions: vi.fn(),
   listMemberships: vi.fn(),
   listIssues: vi.fn(),
@@ -18,7 +19,7 @@ vi.mock("./redmineMetadata", () => ({
       { id: 7, name: "Concluído", is_closed: true },
     ],
     trackers: [],
-    customFields: [],
+    customFields: [{ id: 5, name: "Stack", customized_type: "issue", possible_values: [{ value: "React" }] }],
   }),
 }));
 
@@ -38,6 +39,9 @@ const membro = (id: number, name: string, papel: string) => ({
   roles: [{ id: 1, name: papel }],
 });
 
+/** Participação com o papel 4 em cada projeto. */
+const comoMembro = (...ids: number[]) => new Map(ids.map((id) => [id, [4]]));
+
 const COMO_PM = { asUser: "pm.demo" };
 
 beforeEach(() => {
@@ -47,7 +51,8 @@ beforeEach(() => {
     projeto(1, "Alfa", "alfa"),
     projeto(3, "Arquivado", "arquivado", { status: 9 }),
   ]);
-  redmine.getMyProjectIds.mockResolvedValue(new Set([1, 2, 3]));
+  redmine.getMyMemberships.mockResolvedValue(comoMembro(1, 2, 3));
+  redmine.getRole.mockResolvedValue({ id: 4, name: "PM", permissions: ["view_issues", "edit_issues"] });
   redmine.listVersions.mockResolvedValue([{ id: 10, name: "Sprint 01", status: "open" }]);
   redmine.listMemberships.mockResolvedValue([
     membro(5, "Pessoa", "Dev DTEC"),
@@ -70,6 +75,18 @@ describe("carregarLista", () => {
     }
     expect(redmine.listProjects).toHaveBeenCalledWith(COMO_PM);
     expect(redmine.listIssues.mock.calls[0][1]).toEqual(COMO_PM);
+  });
+
+  it("informa que pode editar e as opções de Stack", async () => {
+    const dados = await carregarLista("pm.demo");
+    expect(dados?.podeEditar).toBe(true);
+    expect(dados?.opcoesStack).toEqual(["React"]);
+    expect(redmine.getRole).toHaveBeenCalledWith(4);
+  });
+
+  it("sem edit_issues nos papéis, não pode editar", async () => {
+    redmine.getRole.mockResolvedValue({ id: 4, name: "Leitor", permissions: ["view_issues"] });
+    expect((await carregarLista("pm.demo"))?.podeEditar).toBe(false);
   });
 
   it("repassa os filtros válidos ao Redmine", async () => {
@@ -115,7 +132,7 @@ describe("carregarLista", () => {
       projeto(1, "Alfa", "alfa"),
       projeto(4, "Público alheio", "publico", { is_public: true }),
     ]);
-    redmine.getMyProjectIds.mockResolvedValue(new Set([1]));
+    redmine.getMyMemberships.mockResolvedValue(comoMembro(1));
     const dados = await carregarLista("pm.demo", { projeto: "publico" });
     expect(dados?.projetos.map((p) => p.identificador)).toEqual(["alfa"]);
     expect(dados?.projeto.identificador).toBe("alfa");

@@ -116,6 +116,12 @@ export const membershipSchema = z.object({
   roles: z.array(ref),
 });
 
+export const roleSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  permissions: z.array(z.string()),
+});
+
 export const timeEntrySchema = z.object({
   id: z.number().int(),
   project: ref,

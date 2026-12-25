@@ -56,20 +56,28 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/lista">["sear
         {tarefas.length} {tarefas.length === 1 ? "tarefa" : "tarefas"}
       </p>
 
-      {tarefas.length > 0 ? (
-        <TabelaTarefas tarefas={tarefas} projeto={projeto.nome} />
-      ) : filtrado ? (
-        <Card title="Nenhuma tarefa corresponde aos filtros.">
-          <Link
-            href={{ pathname: "/lista", query: { projeto: projeto.identificador } }}
-            className="self-start rounded-control font-ui text-button text-content-accent underline"
-          >
-            Limpar filtros
-          </Link>
-        </Card>
-      ) : (
-        <Card title="Este projeto ainda não tem tarefas." />
-      )}
+      <TabelaTarefas
+        tarefas={tarefas}
+        projeto={projeto.nome}
+        sprints={dados.sprints}
+        membros={dados.membros}
+        opcoesStack={dados.opcoesStack}
+        podeEditar={dados.podeEditar}
+        vazio={
+          filtrado ? (
+            <Card title="Nenhuma tarefa corresponde aos filtros.">
+              <Link
+                href={{ pathname: "/lista", query: { projeto: projeto.identificador } }}
+                className="self-start rounded-control font-ui text-button text-content-accent underline"
+              >
+                Limpar filtros
+              </Link>
+            </Card>
+          ) : (
+            <Card title="Este projeto ainda não tem tarefas." />
+          )
+        }
+      />
     </div>
   );
 }

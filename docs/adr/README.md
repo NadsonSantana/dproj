@@ -13,6 +13,8 @@ Registro das decisões arquiteturais do Sistema de Coordenação de Projetos da 
 | [ADR-007](ADR-007-gerenciamento-estado-e-fallback-kanban.md) | Gerenciamento de estado, sessão de desenvolvimento e fallback nas telas da coordenação | Aceito | 3 |
 | ADR-008 | Reservado para a Etapa 4 (webhooks GitLab e Discord) | — | 4 |
 | [ADR-009](ADR-009-tema-claro-derivado.md) | Tema claro opcional derivado da paleta InfoJr | Aceito (validado pelo marketing) | 1 |
+| [ADR-010](ADR-010-escrita-de-campos-confirmada.md) | Escrita de campos confirmada por releitura | Aceito | Planejamento em lista |
+| [ADR-011](ADR-011-permissoes-do-redmine-na-interface.md) | Permissões do Redmine refletidas na interface | Aceito | Planejamento em lista |
 
 ## Formato
 
