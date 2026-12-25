@@ -6,6 +6,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 import { RedmineConfigError } from "./redmineErrors";
 import { criarToken, lerToken, VALIDADE_SESSAO_S } from "./sessionToken";
@@ -40,6 +41,8 @@ export async function loginDaSessao(): Promise<string | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const chave = segredo();
   if (!token || !chave) return null;
+  // A validade depende do relógio: só depois de haver uma requisição, nunca na pré-renderização.
+  await connection();
   const login = lerToken(token, chave, Date.now()) ?? undefined;
   return loginDePessoa(login) ? login : null;
 }
