@@ -10,6 +10,7 @@ export type RedmineErrorCode =
   | "VALIDACAO"
   | "TRANSICAO_BLOQUEADA"
   | "NAO_APLICADA"
+  | "EXCLUSAO_BLOQUEADA"
   | "INDISPONIVEL"
   | "RESPOSTA_INVALIDA"
   | "INESPERADO";
@@ -99,6 +100,20 @@ export class AtualizacaoNaoAplicadaError extends RedmineError {
     readonly campos: string[],
   ) {
     super("NAO_APLICADA", `O Redmine não aplicou a mudança em ${campos.join(", ")} na tarefa #${issueId}.`, 409);
+  }
+}
+
+/** Excluir apagaria junto subtarefas ou horas registradas (ADR-013). */
+export class ExclusaoBloqueadaError extends RedmineError {
+  constructor(
+    readonly issueId: number,
+    motivos: string[],
+  ) {
+    super(
+      "EXCLUSAO_BLOQUEADA",
+      `A tarefa #${issueId} tem ${motivos.join(" e ")} e não pode ser excluída. Use o status "Cancelado".`,
+      409,
+    );
   }
 }
 

@@ -8,8 +8,7 @@ import {
   mesmoValor,
   rascunhoDe,
   salvarAlteracao,
-  type Alteracao,
-} from "./taskEditClient";
+  type Alteracao, excluirNoServidor } from "./taskEditClient";
 import type { TarefaLista } from "./taskList";
 
 const TAREFA: TarefaLista = {
@@ -141,5 +140,22 @@ describe("salvarAlteracao", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
     const resultado = await salvarAlteracao(12, alteracao);
     expect(!resultado.ok && resultado.mensagem).toContain("Recarregue");
+  });
+});
+
+describe("excluirNoServidor", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const responder = (resposta: () => Promise<Response>) => vi.stubGlobal("fetch", vi.fn(resposta));
+
+  it("só dá por excluída com a confirmação do servidor", async () => {
+    responder(async () => new Response(null, { status: 204 }));
+    expect(await excluirNoServidor(1)).toEqual({ ok: true });
+  });
+
+  it("mostra o motivo da recusa e, na falha de rede, pede para recarregar", async () => {
+    responder(async () => Response.json({ erro: "EXCLUSAO_BLOQUEADA", mensagem: "Tem horas." }, { status: 409 }));
+    expect(await excluirNoServidor(1)).toEqual({ ok: false, mensagem: "Tem horas." });
+    responder(async () => Promise.reject(new TypeError("fetch failed")));
+    expect(await excluirNoServidor(1)).toMatchObject({ ok: false, mensagem: expect.stringContaining("Recarregue") });
   });
 });

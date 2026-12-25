@@ -16,7 +16,7 @@ import {
   type SaudeProjeto,
   type SprintDoProjeto,
 } from "./coordination";
-import { podeEditarTarefas } from "./permissions";
+import { permissoesDosPapeis } from "./permissions";
 import { getRedmineClient } from "./redmineClient";
 import { getWorkflowMetadata } from "./redmineMetadata";
 import type { Issue, IssueStatus, Membership, Project, Version } from "./redmineSchemas";
@@ -182,6 +182,8 @@ export interface ListaDados {
   tarefas: TarefaLista[];
   /** O usuário tem a permissão edit_issues no projeto. */
   podeEditar: boolean;
+  /** O usuário tem a permissão delete_issues no projeto. */
+  podeExcluir: boolean;
   /** Valores aceitos pelo campo Stack. */
   opcoesStack: string[];
 }
@@ -196,10 +198,10 @@ export async function carregarLista(login: string, entrada: FiltrosListaEntrada 
   const projeto = ordenados.find((p) => p.identifier === entrada.projeto) ?? ordenados[0];
   if (!projeto) return null;
 
-  const [versoes, memberships, podeEditar] = await Promise.all([
+  const [versoes, memberships, permissoes] = await Promise.all([
     client.listVersions(projeto.id, { asUser: login }),
     client.listMemberships(projeto.id, { asUser: login }),
-    podeEditarTarefas(client, papeis.get(projeto.id) ?? []),
+    permissoesDosPapeis(client, papeis.get(projeto.id) ?? []),
   ]);
   const stack = metadata.customFields.find((f) => f.name === CAMPOS.stack && f.customized_type === "issue");
   const membros = membrosAtribuiveis(memberships, PAPEL_BOT);
@@ -222,7 +224,8 @@ export async function carregarLista(login: string, entrada: FiltrosListaEntrada 
     status: metadata.statuses,
     filtros,
     tarefas: issues.filter(participa).map((i) => paraTarefaLista(i, fechados, hoje)),
-    podeEditar,
+    podeEditar: permissoes.has("edit_issues"),
+    podeExcluir: permissoes.has("delete_issues"),
     opcoesStack: stack?.possible_values?.map((v) => v.value) ?? [],
   };
 }

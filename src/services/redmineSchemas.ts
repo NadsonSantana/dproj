@@ -56,6 +56,7 @@ export const issueSchema = z.object({
   closed_on: z.string().nullable().optional(),
   journals: z.array(journalSchema).optional(),
   allowed_statuses: z.array(issueStatusSchema).optional(),
+  children: z.array(z.object({ id: z.number().int() })).optional(),
 });
 
 export const projectSchema = z.object({

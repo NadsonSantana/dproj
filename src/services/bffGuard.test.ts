@@ -7,6 +7,7 @@ import { loginDaSessao, loginValido } from "./session";
 import { criarToken, VALIDADE_SESSAO_S } from "./sessionToken";
 
 const cookie = vi.hoisted(() => ({ valor: "" }));
+vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ get: () => ({ value: cookie.valor }) })) }));
 
 function req(headers: Record<string, string>) {
