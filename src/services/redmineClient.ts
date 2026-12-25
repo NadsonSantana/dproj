@@ -95,6 +95,8 @@ type Query = Record<string, string | number | undefined>;
 interface RequestOptions extends ComoUsuario {
   query?: Query;
   body?: unknown;
+  /** Autentica como a própria pessoa, em vez da chave de serviço. */
+  basic?: { login: string; senha: string };
 }
 
 const PAGE_SIZE = 100;
@@ -169,10 +171,14 @@ export function createRedmineClient(config: RedmineClientConfig) {
       if (value !== undefined) url.searchParams.set(key, String(value));
     }
 
-    const headers: Record<string, string> = {
-      Accept: "application/json",
-      "X-Redmine-API-Key": config.apiKey,
-    };
+    // Com usuário e senha a chamada é da própria pessoa: a chave de serviço não pode ir junto.
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (options.basic) {
+      const { login, senha } = options.basic;
+      headers.Authorization = `Basic ${Buffer.from(`${login}:${senha}`).toString("base64")}`;
+    } else {
+      headers["X-Redmine-API-Key"] = config.apiKey;
+    }
     if (options.asUser) headers["X-Redmine-Switch-User"] = options.asUser;
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -265,6 +271,19 @@ export function createRedmineClient(config: RedmineClientConfig) {
   }
 
   return {
+    /** Confere usuário e senha no Redmine; null quando são recusados. */
+    async autenticar(login: string, senha: string) {
+      try {
+        const data = await request("GET", "/users/current.json", z.object({ user: userSchema }), {
+          basic: { login, senha },
+        });
+        return data.user;
+      } catch (error) {
+        if (error instanceof RedmineAutenticacaoError) return null;
+        throw error;
+      }
+    },
+
     /** Usuário efetivo da chamada (útil para confirmar o mapeamento sessão → login). */
     async getCurrentUser(options: ComoUsuario = {}) {
       const data = await request("GET", "/users/current.json", z.object({ user: userSchema }), options);

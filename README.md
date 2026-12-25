@@ -50,12 +50,12 @@ npm run dev               # http://localhost:3001
 | Portfólio: saúde dos projetos na Sprint atual | `/` |
 | Kanban da Sprint, com arrastar e soltar | `/kanban` |
 | Alocação DPROJ + DTEC | `/alocacao` |
-| Entrar como (login de desenvolvimento) | `/entrar` |
+| Entrar | `/entrar` |
 | Vitrine dos componentes base | `/design-system` |
 
 `GET /api/health` informa se o BFF alcança o Redmine.
 
-> **Login de desenvolvimento:** enquanto a autenticação real não existe (issue #19), `DPROJ_DEV_LOGIN=1` no `.env` permite escolher em nome de qual usuário do Redmine agir. Use só na máquina local: `npm run dev` escuta apenas em `127.0.0.1`, e a variável é ignorada em produção (`npm start`). Sem ela, as telas pedem login e nenhuma ação é aceita.
+> **Acesso:** entre com usuário e senha do Redmine. Defina `DPROJ_SESSION_SECRET` no `.env` (mínimo 32 caracteres). As contas de demonstração são criadas com senha aleatória: defina uma no Redmine, em *Administração → Usuários* (ADR-012).
 
 ## Design tokens
 
