@@ -27,6 +27,9 @@ const INTERNAL: ReadonlySet<RedmineErrorCode> = new Set(["CONFIGURACAO", "AUTENT
 
 const PUBLIC_MESSAGE: Partial<Record<RedmineErrorCode, string>> = {
   USUARIO_INVALIDO: "Seu usuário não está habilitado no Redmine. Procure a coordenação.",
+  // As mensagens originais de 403 e 404 citam o caminho da API.
+  PERMISSAO_NEGADA: "Você não tem permissão para esta ação.",
+  NAO_ENCONTRADO: "O item não existe ou não está visível para você.",
   INDISPONIVEL: "O Redmine está indisponível no momento. Tente novamente em instantes.",
 };
 

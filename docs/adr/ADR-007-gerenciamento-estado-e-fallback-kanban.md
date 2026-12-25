@@ -26,12 +26,13 @@ O MVP da coordenação tem três telas sobre o Redmine: Portfólio (saúde dos p
    - *drop* em coluna proibida não chama o BFF e explica o motivo;
    - existe um menu "Mover para…" em cada card, como alternativa por teclado ao arrastar (prancha 09).
 3. **Fallback tipado.** Loaders retornam `Resultado<T>` (`{ ok: true, dados } | { ok: false, erro }`) via `tentar()`. A tela renderiza `FallbackState` com marcador "!" e mensagem em português, sem detalhes internos. Erros que não são do Redmine continuam sendo exceções (bugs).
-4. **Leituras agrupadas.** Os loaders fazem `1 + N + 2` requisições: projetos; versões de cada projeto; tarefas de todas as Sprints atuais numa só consulta (`fixed_version_id=a|b|c`); e bugs abertos de todos os projetos. Antes eram 3 por projeto. Metadados (status, trackers, campos) ficam em `"use cache"` por horas.
+4. **Leituras agrupadas.** Os loaders fazem `1 + N + 2` requisições: projetos; versões de cada projeto; tarefas de todas as Sprints atuais numa só consulta (`fixed_version_id=a|b|c`); e bugs abertos de todos os projetos. Antes eram 3 por projeto. Metadados (status, trackers, campos) ficam em cache de memória por 1 hora; não usam `"use cache"` porque o erro perderia o tipo na fronteira do cache e a tela não mostraria o fallback. As telas listam só projetos em que o usuário é membro, mesmo que o Redmine exponha projetos públicos.
 5. **Puma do Redmine com 2 processos** (`WEB_CONCURRENCY`, ajustável por `REDMINE_WEB_CONCURRENCY`), complementando o ADR-004.
 6. **Regras de negócio em funções puras** (`src/services/coordination.ts`): Sprint atual, saúde do projeto, colunas do Kanban e alocação. São testáveis sem rede.
 7. **Sessão de desenvolvimento** (temporária, até a autenticação real — issue #19):
    - `DPROJ_DEV_LOGIN=1` habilita a tela "Entrar como", que lista usuários ativos do Redmine (sem `admin` e sem o bot);
    - o login escolhido é validado contra o Redmine e guardado em cookie `httpOnly`, `SameSite=Lax`, por 12 h;
+   - contas de serviço são recusadas também na leitura do cookie, a variável é ignorada com `NODE_ENV=production` e `npm run dev` escuta apenas em `127.0.0.1`;
    - sem a variável, não há sessão: as telas pedem login e as rotas de escrita respondem `401`;
    - escritas exigem também `Origin` igual ao host (defesa contra CSRF).
 8. **Regras de saúde do projeto** (portfólio):

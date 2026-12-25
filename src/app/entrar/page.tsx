@@ -6,10 +6,9 @@ import { FallbackState } from "@/components/FallbackState";
 import { Card } from "@/components/ui/Card";
 import { getRedmineClient } from "@/services/redmineClient";
 import { tentar } from "@/services/resultado";
-import { loginDeDesenvolvimentoAtivo } from "@/services/session";
+import { loginDeDesenvolvimentoAtivo, loginDePessoa } from "@/services/session";
 
 import { entrarComo } from "./actions";
-import { LOGINS_DE_SERVICO } from "./logins";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -44,7 +43,7 @@ async function ListaDeUsuarios() {
   const resultado = await tentar(() => getRedmineClient().listUsers());
   if (!resultado.ok) return <FallbackState erro={resultado.erro} />;
   const usuarios = resultado.dados
-    .filter((u) => !LOGINS_DE_SERVICO.has(u.login))
+    .filter((u) => loginDePessoa(u.login))
     .sort((a, b) => a.firstname.localeCompare(b.firstname));
 
   return (

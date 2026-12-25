@@ -31,6 +31,8 @@ const cardSchema = z.object({
   }),
 });
 
+const SEM_CONEXAO = "Sem resposta do servidor. Verifique a conexão.";
+
 type Mensagem = { tipo: "ok" | "erro"; texto: string };
 type Arraste = { cardId: number; permitidos: Set<number> | null };
 
@@ -69,13 +71,19 @@ export function KanbanBoard({
   const nomeDaColuna = (id: number) => colunas.find((c) => c.id === id)?.nome ?? `#${id}`;
 
   async function buscarPermitidos(cardId: number): Promise<OpcaoStatus[] | null> {
-    const res = await fetch(`/api/issues/${cardId}/transicoes`, { cache: "no-store" });
-    if (!res.ok) {
-      setMensagem({ tipo: "erro", texto: await lerErro(res) });
-      return null;
+    try {
+      const res = await fetch(`/api/issues/${cardId}/transicoes`, { cache: "no-store" });
+      if (!res.ok) {
+        setMensagem({ tipo: "erro", texto: await lerErro(res) });
+        return null;
+      }
+      const corpo = transicoesSchema.safeParse(await res.json());
+      if (corpo.success) return corpo.data.permitidos;
+      setMensagem({ tipo: "erro", texto: "Não foi possível consultar o workflow." });
+    } catch {
+      setMensagem({ tipo: "erro", texto: SEM_CONEXAO });
     }
-    const corpo = transicoesSchema.safeParse(await res.json());
-    return corpo.success ? corpo.data.permitidos : null;
+    return null;
   }
 
   async function mover(card: CardTarefa, destino: number) {
@@ -86,28 +94,39 @@ export function KanbanBoard({
     );
     setPendentes((p) => new Set(p).add(card.id));
 
-    const res = await fetch(`/api/issues/${card.id}/status`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ statusId: destino }),
-    });
-
-    if (res.ok) {
-      const corpo = cardSchema.safeParse(await res.json());
-      const atualizado = corpo.success ? corpo.data.card : null;
-      setCards((atual) => atual.map((c) => (c.id === card.id && atualizado ? atualizado : c)));
-      setMensagem({ tipo: "ok", texto: `#${card.id} movida para ${nomeDaColuna(destino)}.` });
-      router.refresh();
-    } else {
-      // Desfaz só este card, sem apagar outros movimentos em andamento.
+    // Desfaz só este card, sem apagar outros movimentos em andamento.
+    const desfazer = (texto: string) => {
       setCards((atual) => atual.map((c) => (c.id === card.id ? card : c)));
-      setMensagem({ tipo: "erro", texto: `#${card.id}: ${await lerErro(res)}` });
+      setMensagem({ tipo: "erro", texto: `#${card.id}: ${texto}` });
+    };
+
+    try {
+      const res = await fetch(`/api/issues/${card.id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ statusId: destino }),
+      });
+
+      if (res.ok) {
+        const corpo = cardSchema.safeParse(await res.json().catch(() => null));
+        const atualizado = corpo.success ? corpo.data.card : null;
+        setCards((atual) => atual.map((c) => (c.id === card.id && atualizado ? atualizado : c)));
+        setMensagem({ tipo: "ok", texto: `#${card.id} movida para ${nomeDaColuna(destino)}.` });
+        router.refresh();
+      } else {
+        desfazer(await lerErro(res));
+      }
+    } catch {
+      // A resposta se perdeu: o Redmine pode ou não ter gravado. Sem router.refresh(), que
+      // também falharia sem conexão.
+      desfazer(`${SEM_CONEXAO} Recarregue a página para confirmar o status.`);
+    } finally {
+      setPendentes((p) => {
+        const n = new Set(p);
+        n.delete(card.id);
+        return n;
+      });
     }
-    setPendentes((p) => {
-      const n = new Set(p);
-      n.delete(card.id);
-      return n;
-    });
   }
 
   function aoIniciarArraste(e: DragEvent, card: CardTarefa) {
@@ -115,7 +134,10 @@ export function KanbanBoard({
     e.dataTransfer.effectAllowed = "move";
     setArraste({ cardId: card.id, permitidos: null });
     void buscarPermitidos(card.id).then((lista) =>
-      setArraste((a) => (a?.cardId === card.id ? { cardId: card.id, permitidos: new Set(lista?.map((o) => o.id)) } : a)),
+      // Sem a lista (falha na consulta), nenhuma coluna é bloqueada aqui: o BFF valida no drop.
+      setArraste((a) =>
+        a?.cardId === card.id ? { cardId: card.id, permitidos: lista && new Set(lista.map((o) => o.id)) } : a,
+      ),
     );
   }
 
